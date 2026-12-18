@@ -1,0 +1,44 @@
+name: Keyboard verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  keyboard:
+    name: Locked keyboard journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: verification/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: verification
+      - run: npm exec -- playwright install --with-deps chromium
+        working-directory: verification
+      - name: Run and validate the locked tests
+        shell: bash
+        run: |
+          status=0
+          bash verification/run-case.sh fixtures/apg-react ci || status=$?
+          if [[ "$status" != 0 && "$status" != 1 ]]; then exit "$status"; fi
+          node verification/check-report.mjs fixtures/apg-react verification/receipts/ci/report.json
+      - name: Save browser evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: keyboard-receipt-${{ github.event.pull_request.head.sha || github.sha }}
+          path: verification/receipts/ci/
+          if-no-files-found: ignore
+          retention-days: 14
