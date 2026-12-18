@@ -140,3 +140,10 @@ test('holds a Sonar transport error without exposing its response', async () => 
   assert.match(result.detail, /sonar/i);
   assert.doesNotMatch(JSON.stringify(result), /private response payload/);
 });
+
+test('binds an overnight branch name to the exact verified head', async () => {
+  const overnight = { ...pull, head: { ...pull.head, ref: `repair/overnight-${sha.slice(0, 12)}` } };
+  const mismatch = { ...overnight, head: { ...overnight.head, ref: `repair/overnight-${otherSha.slice(0, 12)}` } };
+  assert.equal((await fixture({ first: overnight, last: overnight }).verify()).qualityGateStatus, 'OK');
+  assert.match((await fixture({ first: mismatch, last: mismatch }).verify()).detail, /head branch/);
+});

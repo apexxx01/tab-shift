@@ -11,8 +11,9 @@ export async function readCloud(evidence, githubGet, sonarGet) {
     if (pull.head.repo?.full_name !== repository || pull.base?.repo?.full_name !== repository) {
       return `head and base must belong to ${repository}`;
     }
-    if (pull.head.ref !== 'repair/radio-tab-entry') {
-      return 'head branch must be repair/radio-tab-entry';
+    if (pull.head.ref !== 'repair/radio-tab-entry' &&
+        pull.head.ref !== `repair/overnight-${pull.head.sha.slice(0, 12)}`) {
+      return 'head branch must identify this Tab Shift repair';
     }
     return null;
   }
