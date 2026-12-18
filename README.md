@@ -26,12 +26,14 @@ ollama pull qwen3:4b
 npm ci --ignore-scripts --prefix crew
 npm ci --ignore-scripts --prefix verification
 (cd verification && ./node_modules/.bin/playwright install chromium)
-node crew/run.mjs run /tmp/tab-shift-live --live
+export TAB_SHIFT_ARTIFACT_ROOT="$(mktemp -d)"
+export TAB_SHIFT_CREW_RUN_DIR="$TAB_SHIFT_ARTIFACT_ROOT/live"
+node crew/run.mjs run --live
 ```
 
-The output directory holds the browser evidence, scoped candidate, and review decision. A verified candidate is held pending its exact GitHub commit and SonarQube result. To bind that result after opening the draft PR, use `node cloud/check-gate.mjs <pr> <sha>` and save its JSON as a receipt. Pass the receipt to `node crew/run.mjs gate <run-directory> <receipt.json>`.
+The output directory holds the browser evidence, scoped candidate, and review decision. A verified candidate is held pending its exact GitHub commit and SonarQube result. To bind that result after opening the draft PR, use `node cloud/check-gate.mjs <pr> <sha>` and save its JSON as a receipt. Save the gate receipt inside `TAB_SHIFT_ARTIFACT_ROOT`, set `TAB_SHIFT_CREW_GATE_FILE` to its path, and run `node crew/run.mjs gate`.
 
-Use `node crew/run.mjs drill /tmp/tab-shift-drill --live` to kill the repair worker at the saved checkpoint and resume verification. This is a separate restart drill. Omitting `--live` selects a labeled scripted exercise with no live repair credit.
+Set `TAB_SHIFT_CREW_RUN_DIR` to a fresh child of the artifact root and use `node crew/run.mjs drill --live` to kill the repair worker at the saved checkpoint and resume verification. This is a separate restart drill. Omitting `--live` selects a labeled scripted exercise with no live repair credit.
 
 See [the overnight watch](shift/README.md) for the 6-hour qualifying run and [the morning report guide](report/README.md) for the browser-readable handoff.
 
