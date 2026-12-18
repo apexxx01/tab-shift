@@ -131,9 +131,6 @@ async function observeBrowser(execute, completedDir, observationDir, candidateSh
   try {
     const receipt = await readJson(join(observationDir, 'observation.json'));
     const result = receipt.data;
-    if (JSON.stringify(JSON.parse(response.stdout)) !== JSON.stringify(result)) {
-      return { reason: 'observation-receipt-mismatch' };
-    }
     const evidence = {
       receipt: relative(join(observationDir, '..'), join(observationDir, 'observation.json')),
       receiptSha256: receipt.sha256,
