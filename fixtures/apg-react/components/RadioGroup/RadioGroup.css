@@ -1,0 +1,118 @@
+.radiogroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--apg-space-sm);
+}
+
+.radiogroup-label {
+  font-weight: var(--apg-font-weight-semibold);
+  color: var(--apg-color-black);
+  margin-bottom: var(--apg-space-xs);
+}
+
+.radiogroup-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--apg-space-xs);
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--apg-space-sm);
+  padding: var(--apg-space-xs) 0;
+  cursor: pointer;
+  outline: none;
+  border-radius: var(--apg-radius-sm);
+}
+
+.radio-indicator {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: var(--apg-border-width) solid var(--apg-color-gray-500);
+  border-radius: 50%;
+  background-color: var(--apg-color-white);
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition:
+    border-color var(--apg-transition-fast),
+    background-color var(--apg-transition-fast),
+    box-shadow var(--apg-transition-fast);
+}
+
+/*
+ * After the rule it overrides, not before: a media query adds no specificity,
+ * so an earlier block loses to it on source order.
+ */
+@media screen and (prefers-reduced-motion: reduce) {
+  .radio-indicator {
+    transition: none;
+  }
+}
+
+.radio-indicator::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--apg-color-white);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform var(--apg-transition-fast);
+}
+
+/*
+ * After the rule it overrides, not before: a media query adds no specificity,
+ * so an earlier block loses to it on source order.
+ *
+ * Only the transition goes: the scale is what shows the radio as checked,
+ * so it still has to apply, just without growing into place.
+ */
+@media screen and (prefers-reduced-motion: reduce) {
+  .radio-indicator::after {
+    transition: none;
+  }
+}
+
+.radio:hover .radio-indicator,
+.radio:focus .radio-indicator {
+  border-color: var(--apg-color-primary);
+}
+
+.radio.is-checked .radio-indicator {
+  border-color: var(--apg-color-primary);
+  background-color: var(--apg-color-primary);
+}
+
+.radio.is-checked .radio-indicator::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.radio:focus,
+.radio:focus-visible {
+  box-shadow: var(--apg-focus-ring);
+}
+
+/*
+ * Forced colors suppresses box-shadow, so the ring above renders nothing there,
+ * and the `outline: none` it pairs with removed the UA outline that would
+ * otherwise have covered for it.
+ * An outline is all forced colors preserves; see Link.css for the long-form
+ * rationale, including why stylelint's a11y/no-outline-none stays silent.
+ */
+@media (forced-colors: active) {
+  .radio:focus,
+  .radio:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+.radio-label {
+  color: var(--apg-color-black);
+  user-select: none;
+}

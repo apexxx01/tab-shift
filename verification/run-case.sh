@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+browser_dir="$(cd "$(dirname "$0")" && pwd -P)"
+fixture_dir="$(cd "$1" && pwd -P)"
+case_name="$2"
+port="${3:-4173}"
+cd "$browser_dir"
+mkdir -p "receipts/$case_name"
+git -C "$fixture_dir" rev-parse HEAD > "receipts/$case_name/revision.txt"
+git -C "$fixture_dir" status --porcelain=v1 > "receipts/$case_name/git-status.txt"
+shasum -a 256 tests/radio.spec.mjs fixture.jsx > "receipts/$case_name/test-sha256.txt"
+export TAB_SHIFT_FIXTURE="$fixture_dir"
+export TAB_SHIFT_PORT="$port"
+export TAB_SHIFT_ARTIFACTS="receipts/$case_name/traces"
+export TAB_SHIFT_REPORT="receipts/$case_name/report.json"
+npm exec -- playwright test --repeat-each=3 2>&1 | tee "receipts/$case_name/run.log"
