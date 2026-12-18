@@ -100,7 +100,7 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
               role="radio"
               className={`radio${selected ? ' is-checked' : ''}`}
               aria-checked={selected}
-              tabIndex={selected ? 0 : (idx === 0 && !options.some(opt => opt.value === current)) ? 0 : -1}
+              tabIndex={selected || (idx === 0 && !options.some(option => option.value === current)) ? 0 : -1}
               onClick={() => {
                 radioRefs.current[idx]?.focus();
                 select(opt.value);
