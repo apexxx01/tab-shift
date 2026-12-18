@@ -22,9 +22,15 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: verification/package-lock.json
+          cache-dependency-path: |
+            crew/package-lock.json
+            verification/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: verification
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: crew
+      - name: Run coordinator acceptance tests
+        run: node --test repair/*.test.mjs cloud/*.test.mjs crew/*.test.mjs shift/*.test.mjs report/*.test.mjs
       - run: ./node_modules/.bin/playwright install --with-deps chromium
         working-directory: verification
       - name: Run and validate the locked tests
