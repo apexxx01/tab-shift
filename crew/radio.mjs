@@ -12,6 +12,10 @@ export const upstream = 'a26e7523507de0082460782a2fd6ffbf6e38f30c';
 export const fixturePrefix = 'fixtures/apg-react';
 export const relativePath = 'components/RadioGroup/RadioGroup.tsx';
 const stylesheet = 'components/RadioGroup/RadioGroup.css';
+const gitEnv = {
+  PATH: '/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0',
+};
 const original = 'tabIndex={selected ? 0 : -1}';
 const control = 'tabIndex={selected || (idx === 0 && !options.some(option => option.value === current)) ? 0 : -1}';
 
@@ -34,9 +38,10 @@ const harness = {
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export const originalSha = fixture[relativePath];
-export const git = (cwd, args) => execFileSync('git', args, {
-  cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000,
-}).trim();
+export const gitBytes = (cwd, args) => execFileSync('/usr/bin/git', args, {
+  cwd, env: gitEnv, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000,
+});
+export const git = (cwd, args) => gitBytes(cwd, args).toString('utf8').trim();
 
 function checkedRead(dir, file, expected) {
   const path = join(dir, file);
@@ -109,7 +114,11 @@ export async function runBrowser(workspace, output) {
   ], {
     cwd: harnessDir,
     env: {
-      ...process.env, TAB_SHIFT_FIXTURE: workspace, TAB_SHIFT_PORT: String(port),
+      PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin',
+      HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+      PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+      TAB_SHIFT_CHROME: process.env.TAB_SHIFT_CHROME,
+      TAB_SHIFT_FIXTURE: workspace, TAB_SHIFT_PORT: String(port),
       TAB_SHIFT_ARTIFACTS: join(output, 'traces'), TAB_SHIFT_REPORT: report,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

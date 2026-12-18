@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { artifactPath } from './artifact-paths.mjs';
 import { evaluateCloud } from './cloud.mjs';
 import { applyControl, createFixture, inspectChange, relativePath } from './radio.mjs';
 import { acquireRun, atomicJson, readJson } from './storage.mjs';
@@ -55,4 +56,31 @@ test('run lock serializes writers and checkpoint replaces previous snapshot', (t
   assert.deepEqual(readJson(state), { completed: ['probe', 'repair'] });
   release();
   acquireRun(dir)();
+});
+
+test('the artifact namespace rejects escapes, symlinks and file type mismatches', (t) => {
+  const dir = scratch(t);
+  const namespace = join(dir, 'artifacts');
+  const outside = join(dir, 'outside');
+  mkdirSync(namespace);
+  mkdirSync(outside);
+  const previous = process.env.TAB_SHIFT_ARTIFACT_ROOT;
+  process.env.TAB_SHIFT_ARTIFACT_ROOT = namespace;
+  t.after(() => {
+    if (previous === undefined) delete process.env.TAB_SHIFT_ARTIFACT_ROOT;
+    else process.env.TAB_SHIFT_ARTIFACT_ROOT = previous;
+  });
+
+  const path = artifactPath(join(namespace, 'run'), { create: true });
+  assert.equal(path, join(realpathSync(namespace), 'run'));
+  mkdirSync(path);
+  const gate = join(path, 'gate.json');
+  writeFileSync(gate, '{}');
+  assert.equal(artifactPath('run/gate.json', { kind: 'file' }), gate);
+  assert.throws(() => artifactPath('run/gate.json'));
+  assert.throws(() => artifactPath('../outside'));
+  assert.throws(() => artifactPath(outside));
+  symlinkSync(outside, join(namespace, 'link'));
+  assert.throws(() => artifactPath('link'));
+  assert.throws(() => artifactPath('link/new', { create: true }));
 });

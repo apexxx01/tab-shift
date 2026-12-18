@@ -9,6 +9,7 @@ import {
   AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry,
   agentStep, defineTool, defineWorkflow, inputStep, outputStep, toolStep,
 } from '@future-agi/omega-core';
+import { artifactPath } from './artifact-paths.mjs';
 import { evaluateCloud } from './cloud.mjs';
 import { buildProvider } from './provider.mjs';
 import {
@@ -200,7 +201,7 @@ async function worker(dir, { resume = false, pauseVerifier = false } = {}) {
     const result = resume
       ? await runner.resume(workflow, { input }, { checkpoint: readJson(checkpointPath) })
       : await runner.run(workflow, { input });
-    assert.equal(result.status, 'succeeded', result.steps.find(({ error }) => error)?.error);
+    assert.equal(result.status, 'succeeded', 'Omega did not complete the workflow');
     const report = readJson(join(dir, 'local-review.json'));
     if (!existsSync(join(dir, 'report.json'))) atomicJson(join(dir, 'report.json'), report);
     return readJson(join(dir, 'report.json'));
@@ -209,8 +210,12 @@ async function worker(dir, { resume = false, pauseVerifier = false } = {}) {
   }
 }
 
-function startChild(command, dir) {
-  const child = fork(script, [command, dir], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+function startChild(resume) {
+  const child = fork(script, resume ? ['_resume-worker'] : ['_drill-worker'], {
+    execArgv: [],
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+    env: { ...process.env, PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin', NODE_OPTIONS: '' },
+  });
   const exit = new Promise((resolveExit, reject) => {
     child.once('error', reject);
     child.once('exit', (code, signal) => resolveExit({ code, signal }));
@@ -219,7 +224,7 @@ function startChild(command, dir) {
 }
 
 async function drill(dir) {
-  const first = startChild('_drill-worker', dir);
+  const first = startChild(false);
   let timeout;
   try {
     await Promise.race([
@@ -244,7 +249,7 @@ async function drill(dir) {
   releaseKilledWorker(dir, first.child.pid);
   emit(dir, { kind: 'worker.killed', workerPid: first.child.pid, signal: 'SIGKILL' });
 
-  const second = startChild('resume', dir);
+  const second = startChild(true);
   assert.deepEqual(await second.exit, { code: 0, signal: null });
   assert.notEqual(second.child.pid, first.child.pid);
   const stageStarts = readEvents(dir).filter(({ kind }) => kind === 'stage.started');
@@ -262,8 +267,7 @@ function initialize(dir, values) {
   const caseName = values.case ?? 'radio';
   assert.ok(cases.has(caseName), 'Unknown case');
   if (caseName === 'repeat') {
-    assert.ok(values.prior, 'Use --prior with an existing radio run directory');
-    const prior = readJson(join(resolve(values.prior), 'report.json'));
+    const prior = readJson(join(artifactPath(process.env.TAB_SHIFT_CREW_PRIOR_DIR), 'report.json'));
     assert.equal(prior.case, 'radio');
     assert.equal(prior.probe.outcome, 'reproduced');
     assert.equal(prior.probe.preimageSha256, originalSha);
@@ -276,44 +280,47 @@ function initialize(dir, values) {
   });
 }
 
-function print(result) {
-  if (result.decision) {
-    const { decision, reason, mode, verifier } = result;
-    console.log(JSON.stringify({ decision, reason, mode, candidateSha: verifier.candidateSha }, null, 2));
-  } else {
-    console.log(JSON.stringify(result, null, 2));
-  }
-}
-
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: { live: { type: 'boolean' }, case: { type: 'string' }, prior: { type: 'string' } },
   });
-  const [command, target, gate] = positionals;
-  assert.ok(target, 'Usage: node crew/run.mjs run|drill|resume <output-directory> [--live] [--case <name>] or gate <output-directory> <evidence.json>');
-  const dir = resolve(target);
-  if (command === '_drill-worker') {
+  const [command, target, gateFile] = positionals;
+  const dir = artifactPath(process.env.TAB_SHIFT_CREW_RUN_DIR, {
+    create: command === 'run' || command === 'drill',
+  });
+  if (target && resolve(target) !== dir) throw new Error('The argument must match TAB_SHIFT_CREW_RUN_DIR');
+  if (values.prior && resolve(values.prior) !== artifactPath(process.env.TAB_SHIFT_CREW_PRIOR_DIR)) {
+    throw new Error('The --prior argument must match TAB_SHIFT_CREW_PRIOR_DIR');
+  }
+  if (command === '_drill-worker' || command === '_resume-worker') {
     assert.ok(process.send, 'Internal command requires a parent');
-    await worker(dir, { pauseVerifier: true });
+    await worker(dir, { pauseVerifier: command === '_drill-worker', resume: command === '_resume-worker' });
   } else if (command === 'resume') {
-    if (existsSync(join(dir, 'report.json'))) print(readJson(join(dir, 'report.json')));
-    else print(await worker(dir, { resume: true }));
+    if (!existsSync(join(dir, 'report.json'))) await worker(dir, { resume: true });
+    console.log('Review receipt available');
   } else if (command === 'gate') {
-    assert.ok(gate, 'A trusted Cloud evidence file is required');
+    const evidence = artifactPath(process.env.TAB_SHIFT_CREW_GATE_FILE, { kind: 'file' });
+    if (gateFile && resolve(gateFile) !== evidence) throw new Error('The argument must match TAB_SHIFT_CREW_GATE_FILE');
     const release = acquireRun(dir);
     try {
-      const report = ensureCompleted(readJson(join(dir, 'local-review.json')), readJson(resolve(gate)));
+      const report = ensureCompleted(readJson(join(dir, 'local-review.json')), readJson(evidence));
       atomicJson(join(dir, 'report.json'), report);
-      emit(dir, { kind: 'gate.checked', reason: report.reason, decision: report.decision });
-      print(report);
+      emit(dir, { kind: 'gate.checked', candidateReady: report.decision === 'ready-for-review' });
+      console.log('Review receipt available');
     } finally {
       release();
     }
   } else {
     assert.ok(command === 'run' || command === 'drill', 'Unknown command');
     initialize(dir, values);
-    print(command === 'drill' ? await drill(dir) : await worker(dir));
+    if (command === 'drill') {
+      await drill(dir);
+      console.log('Restart drill complete');
+    } else {
+      await worker(dir);
+      console.log('Review receipt available');
+    }
   }
 }
 

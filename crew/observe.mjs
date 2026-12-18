@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry,
   agentStep, defineTool, defineWorkflow, inputStep, outputStep,
 } from '@future-agi/omega-core';
+import { artifactPath } from './artifact-paths.mjs';
 import { buildProvider } from './provider.mjs';
 import {
-  createFixture, fixturePrefix, git, inspectChange, originalSha, relativePath, runBrowser, sha256, upstream,
+  createFixture, fixturePrefix, git, gitBytes, inspectChange, originalSha, relativePath, runBrowser, sha256, upstream,
 } from './radio.mjs';
 import { atomicJson, emit, readJson } from './storage.mjs';
 
@@ -25,9 +25,7 @@ function checkedCandidate(runDir, report, fixture) {
   assert.equal(git(checkout, ['status', '--porcelain']), '', 'Candidate checkout has changes');
   const source = join(fixturePrefix, relativePath);
   assert.equal(git(checkout, ['diff', '--name-only', report.baseSha, candidateSha]), source);
-  const contents = execFileSync('git', ['show', candidateSha + ':' + source], {
-    cwd: checkout, stdio: ['ignore', 'pipe', 'pipe'], timeout: 15_000,
-  });
+  const contents = gitBytes(checkout, ['show', candidateSha + ':' + source]);
   assert.equal(sha256(contents), postimageSha256);
   writeFileSync(join(fixture, relativePath), contents);
   inspectChange(fixture);
@@ -124,6 +122,9 @@ function finish(dir, started, result) {
 }
 
 const [runDir, target] = process.argv.slice(2);
-assert.ok(runDir && target, 'Usage: node crew/observe.mjs <completed-live-dir> <new-observation-dir>');
-const receipt = await observe(resolve(runDir), resolve(target));
-console.log(JSON.stringify(receipt, null, 2));
+const input = artifactPath(process.env.TAB_SHIFT_CREW_RUN_DIR);
+const output = artifactPath(process.env.TAB_SHIFT_CREW_OBSERVATION_DIR, { create: true });
+if (runDir && resolve(runDir) !== input) throw new Error('The argument must match TAB_SHIFT_CREW_RUN_DIR');
+if (target && resolve(target) !== output) throw new Error('The argument must match TAB_SHIFT_CREW_OBSERVATION_DIR');
+await observe(input, output);
+console.log('Observation receipt available');
