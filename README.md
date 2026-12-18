@@ -33,6 +33,8 @@ The output directory holds the browser evidence, scoped candidate, and review de
 
 Use `node crew/run.mjs drill /tmp/tab-shift-drill --live` to kill the repair worker at the saved checkpoint and resume verification. This is a separate restart drill. Omitting `--live` selects a labeled scripted exercise with no live repair credit.
 
+See [the overnight watch](shift/README.md) for the 6-hour qualifying run and [the morning report guide](report/README.md) for the browser-readable handoff.
+
 [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=apexxx01_tab-shift) · [First live repair PR](https://github.com/apexxx01/tab-shift/pull/1)
 
 ## Tools and attribution
