@@ -60,7 +60,7 @@ async function setup(t, { candidateSha = sha, receiptFor, gateFor, onSleep } = {
       await mkdir(output);
       await writeFile(join(output, 'observation.json'), JSON.stringify(receipt));
       elapsed += 12 * 1000;
-      return { ok: true, stdout: JSON.stringify(receipt) };
+      return { ok: true, stdout: 'Observation receipt available\n' };
     }
     assert.equal(script, 'cloud/check-gate.mjs');
     assert.deepEqual(args, ['1', sha]);
