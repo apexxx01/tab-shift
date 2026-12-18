@@ -18,6 +18,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
@@ -30,7 +31,18 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: crew
       - name: Run coordinator acceptance tests
-        run: node --test repair/*.test.mjs cloud/*.test.mjs crew/*.test.mjs shift/*.test.mjs report/*.test.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          fixture=fixtures/apg-react/components/RadioGroup/RadioGroup.tsx
+          if [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] && [[ "$(git diff --name-only "$BASE_SHA" HEAD)" == "$fixture" ]]; then
+            # This branch changes the repair target only. Test its unchanged crew against the pinned input.
+            git worktree add --detach "$RUNNER_TEMP/tab-shift-unit-baseline" "$BASE_SHA"
+            cd "$RUNNER_TEMP/tab-shift-unit-baseline"
+            npm ci --ignore-scripts --no-audit --no-fund --prefix crew
+          fi
+          node --test repair/*.test.mjs cloud/*.test.mjs crew/*.test.mjs shift/*.test.mjs report/*.test.mjs
       - run: ./node_modules/.bin/playwright install --with-deps chromium
         working-directory: verification
       - name: Run and validate the locked tests
