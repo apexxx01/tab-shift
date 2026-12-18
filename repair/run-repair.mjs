@@ -164,6 +164,7 @@ export async function runRepair({ workspace, relativePath, observation, outputDi
       result.receiptPath = receiptPath;
     } catch {
       await rm(stagedReceipt, { force: true }).catch(() => {});
+      if (result.status === 'patched') result = { ...result, status: 'held' };
       result.reason ??= 'receipt-unavailable';
     }
   }
