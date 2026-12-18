@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { lstat, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { artifactPath } from '../crew/artifact-paths.mjs';
 import { pathToFileURL } from 'node:url';
 import { renderJourneys } from './journeys.mjs';
 
@@ -207,13 +208,15 @@ export function renderMorningReport({ shift, drill, mainGate, cases }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.length !== 3) {
-    console.error('Usage: node report/render.mjs <run-dir>');
+  if (process.argv.length !== 2 || !process.env.TAB_SHIFT_REPORT_DIR) {
+    console.error('Set TAB_SHIFT_REPORT_DIR and run node report/render.mjs');
     process.exitCode = 1;
   } else {
     try {
-      const runDir = resolve(process.argv[2]);
-      const input = await readFile(join(runDir, 'morning-report.json'), 'utf8');
+      const runDir = artifactPath(process.env.TAB_SHIFT_REPORT_DIR);
+      const inputPath = join(runDir, 'morning-report.json');
+      if (!(await lstat(inputPath)).isFile()) throw new Error('Expected a regular report input');
+      const input = await readFile(inputPath, 'utf8');
       const html = renderMorningReport(JSON.parse(input));
       const scratch = await mkdtemp(join(runDir, '.morning-report-'));
       try {
@@ -223,8 +226,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       } finally {
         await rm(scratch, { recursive: true });
       }
-    } catch (error) {
-      console.error(`Could not render morning report: ${error.message}`);
+    } catch {
+      console.error('Could not render the morning report from the configured artifact directory');
       process.exitCode = 1;
     }
   }

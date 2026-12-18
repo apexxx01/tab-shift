@@ -1,6 +1,6 @@
 # Morning report
 
-Run `node report/render.mjs <run-dir>` with Node.js. The renderer reads
+Run `TAB_SHIFT_REPORT_DIR=/path/to/run node report/render.mjs` with Node.js. The renderer reads
 `morning-report.json` from the run directory and writes a self-contained,
 printable `morning-report.html` beside it.
 

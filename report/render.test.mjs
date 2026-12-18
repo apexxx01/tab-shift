@@ -70,7 +70,9 @@ test('CLI writes the report beside its JSON in the supplied run directory', asyn
   try {
     const file = fileURLToPath(new URL('./render.mjs', import.meta.url));
     await writeFile(join(runDir, 'morning-report.json'), JSON.stringify({ cases: [] }));
-    await promisify(execFile)(process.execPath, [file, runDir]);
+    await promisify(execFile)(process.execPath, [file], {
+      env: { ...process.env, TAB_SHIFT_ARTIFACT_ROOT: join(runDir, '..'), TAB_SHIFT_REPORT_DIR: runDir },
+    });
     assert.deepEqual((await readdir(runDir)).sort(), ['morning-report.html', 'morning-report.json']);
     assert.match(await readFile(join(runDir, 'morning-report.html'), 'utf8'), /No cases recorded/);
   } finally {

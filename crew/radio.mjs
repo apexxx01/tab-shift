@@ -104,7 +104,7 @@ async function getPort() {
 
 export async function runBrowser(workspace, output) {
   checkHarness();
-  mkdirSync(output);
+  mkdirSync(output, { mode: 0o700 });
   const report = join(output, 'report.json');
   const port = await getPort();
   const startedAt = new Date().toISOString();
@@ -115,7 +115,7 @@ export async function runBrowser(workspace, output) {
     cwd: harnessDir,
     env: {
       PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin',
-      HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+      HOME: process.env.HOME, TMPDIR: output,
       PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
       TAB_SHIFT_CHROME: process.env.TAB_SHIFT_CHROME,
       TAB_SHIFT_FIXTURE: workspace, TAB_SHIFT_PORT: String(port),
