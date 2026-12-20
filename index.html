@@ -1,142 +1,122 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Tab Shift · Morning report</title>
-  <style>:root {
-  color-scheme: light;
-  --paper: #f8f5ee;
-  --ink: #222723;
-  --muted: #515954;
-  --line: #c1c6ba;
-  --teal: #154b43;
-  --hold: #792e1f;
-  font: 1rem/1.55 system-ui, sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); }
-main { width: min(68rem, 100% - 2rem); margin-inline: auto; padding-block: 3rem; }
-header { padding-block-end: 1.5rem; border-block-end: 3px solid var(--ink); }
-h1, h2, h3, h4, h5, p, dl, dd { margin: 0; }
-h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.08; }
-h1 { font-size: clamp(2.9rem, 9vw, 5.8rem); letter-spacing: -.055em; }
-h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.035em; }
-h3 { font-size: clamp(1.55rem, 4vw, 2.2rem); letter-spacing: -.025em; }
-h4 { font-size: 1rem; }
-h5 { font-size: .89rem; color: var(--muted); }
-p + p { margin-block-start: .5rem; }
-.brand, .shift-window { color: var(--teal); }
-.brand { font-size: .85rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.shift-window { margin-block-start: .85rem; font-weight: 600; }
-a { color: var(--teal); text-underline-offset: .16em; text-decoration-thickness: .08em; }
-a:hover { text-decoration-thickness: .14em; }
-a:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
-code { overflow-wrap: anywhere; }
-.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--line); }
-.counts div { padding: .85rem; border-inline-end: 1px solid var(--line); }
-.counts div:first-child { padding-inline-start: 0; }
-.counts div:last-child { border-inline-end: 0; }
-.counts dt { font-weight: 650; font-size: .86rem; }
-.counts dd { font: 2.6rem/1.15 Georgia, "Times New Roman", serif; }
-section { margin-block-start: 2rem; }
-article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line); background: #fffdf8; }
-.case-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem 1rem; }
-.decision { font-size: .9rem; font-weight: 750; color: var(--teal); }
-.held { color: var(--hold); }
-.next { margin-block: .8rem 0; }
-.journeys { margin-block-start: 1.1rem; }
-.focus-pair { display: grid; grid-template-columns: 1fr 1fr; margin-block: .5rem; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.focus-pair > div { background: #f1f2ea; padding: .8rem; }
-.focus-pair p { font-weight: 650; }
-.pointer { margin-block-start: .7rem; }
-.proof { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: .5rem 1rem; border-block-start: 1px solid var(--line); margin-block-start: 1rem; padding-block-start: 1rem; }
-.proof dt { font-weight: 650; }
-.receipts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-block-start: 1rem; }
-.receipts > div { border-block-start: 1px solid var(--line); padding-block: .7rem; }
-.receipts dt { font-weight: 700; }
-.receipts dd + dd { margin-block-start: .25rem; }
-@media (max-width: 35rem) {
-  main { padding-block: 1.6rem; }
-  .focus-pair { grid-template-columns: 1fr; }
-  .proof { grid-template-columns: 1fr; gap: .25rem; }
-  .proof dd + dt { margin-block-start: .55rem; }
-}
-@media print {
-  :root { --paper: white; --ink: black; --line: #999; --teal: black; --hold: black; }
-  main { width: 100%; padding: 0; }
-  h1 { font-size: 38pt; }
-  article, .focus-pair > div { background: white; }
-  article, .receipts > div { break-inside: avoid; }
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Inspect Tab Shift’s recorded overnight keyboard accessibility repair, restart drill, and 26 verification checks.">
+<title>Tab Shift · Night Shift Console</title>
+<link rel="stylesheet" href="./console.css">
+<script src="./console.js" defer></script>
 </head>
 <body>
-<main>
-  <header>
-    <p class="brand">Tab Shift</p>
-    <h1>Tab Shift morning report</h1>
-    <p><strong>Qualifying run passed.</strong> 6 hours 15 minutes, 26 of 26 stable checks, zero holds.</p>
-    <p><a href="https://github.com/apexxx01/tab-shift/pull/10">Review the live Tirion fix in PR #10</a></p>
-    <p class="shift-window"><time datetime="2026-12-19T03:41:19.360Z">19 Dec 2026, 09:11:19</time> to <time datetime="2026-12-19T09:56:39.688Z">19 Dec 2026, 15:26:39</time> IST</p>
-  </header>
-  <dl class="counts">
-    <div><dt>Ready for review</dt><dd>1</dd></div><div><dt>Held</dt><dd>0</dd></div><div><dt>Healthy</dt><dd>0</dd></div>
-  </dl>
-  <section aria-labelledby="review">
-    <h2 id="review">Review decisions</h2>
-    <article>
-    <div class="case-header">
-      <h3>Contact method radio group</h3>
-      <p class="decision ready">Ready for review</p>
-    </div>
-    
-    
-    <section class="journeys">
-      <h4>Keyboard focus</h4>
-      <div class="focus-pair">
-        <div>
-          <h5>Before</h5>
-          <p>Submit</p>
-          <a href="./repair/before-0be362d4-1a53-4945-8eb5-f246dfb37d8e/report.json">Before Playwright results</a>
-        </div>
-        <div>
-          <h5>After</h5>
-          <p>Email</p>
-          <a href="./repair/after-8554c126-e21d-4c5a-b068-64de9519a5e6/report.json">After Playwright results</a>
-        </div>
+<a class="skip button" href="#main">Skip to report</a>
+<aside class="rail">
+  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">↹</span><span>Tab Shift<small>Night Shift console</small></span></a>
+  <nav aria-label="Report sections">
+    <a href="#overview" class="active"><span aria-hidden="true">▦</span> Overview</a>
+    <a href="#pipeline"><span aria-hidden="true">⇢</span> Repair pipeline</a>
+    <a href="#verification"><span aria-hidden="true">✓</span> Verification</a>
+    <a href="#watch"><span aria-hidden="true">◷</span> Overnight watch</a>
+    <a href="#restart"><span aria-hidden="true">↻</span> Restart drill</a>
+    <a href="#evidence"><span aria-hidden="true">≡</span> Evidence</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="mono eyebrow">HACKATHON ENTRY</span>
+    <a href="https://www.wemakedevs.org/hackathons/nightshift">WeMakeDevs Night Shift ↗</a>
+    <a href="https://github.com/apexxx01/tab-shift">Source repository ↗</a>
+  </div>
+</aside>
+<div class="workspace">
+  <header class="top"><span>Morning report <span class="top-divider">/</span> <span class="muted mono">19 DEC 2026</span></span><span class="pill neutral"><i></i> Recorded run</span></header>
+  <main id="main">
+    <section id="overview" class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i> Accessibility repair · Contact form</p>
+        <h1 id="hero-title">The keyboard fix<br> <em>made it to review.</em></h1>
+        <p>Tab Shift found a keyboard regression, handed a scoped repair to Tirion, and verified the same journey on the exact commit. Omega ran the overnight shift and preserved progress through a separate restart drill.</p>
+        <div class="actions"><a class="button primary" href="#verification">See what changed <span aria-hidden="true">↓</span></a><a class="button" href="https://github.com/apexxx01/tab-shift/pull/10">Open draft PR #10 ↗</a></div>
       </div>
-      <p class="pointer"><strong>Pointer control</strong> · Before Passed · After Passed</p>
+      <article class="panel verdict">
+        <div class="panel-head"><span>Final disposition</span><span class="pill good"><i></i> Ready for review</span></div>
+        <div class="verdict-body">
+          <p class="mono eyebrow">KEYBOARD FOCUS AFTER TAB</p>
+          <div class="focal"><div><small>Baseline</small><strong class="bad-text">Submit</strong></div><b aria-hidden="true">→</b><div><small>Candidate</small><strong class="good-text">Email</strong></div></div>
+          <p>Tab now enters the contact-method radio group. A maintainer can inspect and merge the draft.</p>
+        </div>
+        <div class="verdict-foot mono"><span>EXACT CANDIDATE</span><a href="https://github.com/apexxx01/tab-shift/pull/10/commits/e41e59ff8ffb2de34db3de40de3c344db93098dc">e41e59f ↗</a></div>
+      </article>
     </section>
-  
-    <dl class="proof">
-      <dt>Verifier</dt><dd>passed</dd>
-      <dt>Candidate</dt><dd><code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code> · <a href="./repair/candidate.diff">Scoped diff</a></dd>
-      <dt>Tirion</dt><dd>Tirion through local Ollama · <a href="./repair/tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json">Tirion receipt</a></dd>
-      <dt>SonarQube Cloud</dt><dd>Gate OK · Check success · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Candidate check</a><br>Check head <code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code></dd>
-      <dt>Event check</dt><dd>passed · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Event check receipt</a></dd>
+
+    <dl class="metrics" aria-label="Shift at a glance">
+      <div><dt>Unattended watch</dt><dd>6h 15m</dd><small>09:11–15:26 IST</small></div>
+      <div><dt>Stable observations</dt><dd>26<span>/26</span></dd><small>15-minute cadence</small></div>
+      <div><dt>Checks on hold</dt><dd>0</dd><small>During the qualifying run</small></div>
+      <div><dt>SonarQube gate</dt><dd class="good-text">Passed</dd><small>Exact candidate commit</small></div>
     </dl>
-  </article>
-  </section>
-  <section aria-labelledby="runs">
-    <h2 id="runs">Run receipts</h2>
-    <p>The public receipts show test outcomes, timing, and gate results. Local process identifiers and runner paths are omitted.</p>
-    <dl class="receipts">
-      <div><dt>Unattended shift</dt>
-    <dd><code>night-20261219T033950Z</code></dd>
-    <dd><a href="./watch/events.jsonl">Shift log</a></dd>
-  </div>
-      <div><dt>Restart drill</dt>
-    <dd><code>drill</code></dd>
-    <dd><a href="./drill/events.jsonl">Drill log</a></dd>
-  </div>
-      <div><dt>Main branch gate</dt><dd>passed · <code>e893d4de8e7cc96bc3d0ec11a39001d60df69a10</code></dd>
-        <dd><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift">Main gate receipt</a></dd>
+
+    <section id="pipeline" class="panel" aria-labelledby="pipeline-title">
+      <div class="panel-head"><div><h2 id="pipeline-title">Repair pipeline</h2><p>How the crew moved the regression to human review</p></div><span class="pill neutral">5 stages</span></div>
+      <div class="pipeline">
+        <button type="button" class="stage" aria-pressed="true" data-step="0"><span class="mono">01 / OBSERVE</span><strong>Omega</strong><small>Capture and persist</small></button>
+        <button type="button" class="stage" aria-pressed="false" data-step="1"><span class="mono">02 / REPAIR</span><strong>Tirion</strong><small>Apply bounded patch</small></button>
+        <button type="button" class="stage" aria-pressed="false" data-step="2"><span class="mono">03 / VERIFY</span><strong>Playwright</strong><small>Rerun the locked test</small></button>
+        <button type="button" class="stage" aria-pressed="false" data-step="3"><span class="mono">04 / GATE</span><strong>SonarQube</strong><small>Check exact commit</small></button>
+        <button type="button" class="stage" aria-pressed="false" data-step="4"><span class="mono">05 / HANDOFF</span><strong>Human review</strong><small>Open evidence and diff</small></button>
       </div>
-    </dl>
-    <p>Probe saved · Reviewer resumed · Probe executions 1 · Reviewer executions 1</p>
-  </section>
-</main>
+      <div class="stage-detail" aria-live="polite"><div><strong id="stage-title">Omega · Observe</strong><p id="stage-copy">Omega coordinates the crew, saves browser evidence, and checkpoints progress to disk.</p></div><a id="stage-link" href="#restart">See the restart drill →</a></div>
+    </section>
+
+    <div class="split">
+      <section id="verification" class="panel" aria-labelledby="verification-title">
+        <div class="panel-head"><div><h2 id="verification-title">The same test, before and after</h2><p>Contact-method form · Chromium</p></div><a class="sub-link" href="./repair/candidate.diff">Patch ↗</a></div>
+        <div class="compare">
+          <article><div class="label-row"><span>Baseline</span><span class="pill bad">3 keyboard failures</span></div><div class="focus-demo"><kbd>Name</kbd><span>Tab →</span><kbd class="bad-text">Submit</kbd></div><p>Focus skips the radio group.</p><a id="before-link" href="./repair/before-0be362d4-1a53-4945-8eb5-f246dfb37d8e/report.json">Before receipt ↗</a></article>
+          <article><div class="label-row"><span>Candidate</span><span class="pill good">3 keyboard passes</span></div><div class="focus-demo"><kbd>Name</kbd><span>Tab →</span><kbd class="good-text">Email</kbd></div><p>Focus enters the radio group.</p><a id="after-link" href="./repair/after-8554c126-e21d-4c5a-b068-64de9519a5e6/report.json">After receipt ↗</a></article>
+        </div>
+        <div class="test-foot"><span class="good-text">✓ Pointer controls 3/3 before and after</span><a href="https://github.com/apexxx01/tab-shift/pull/10/checks">GitHub checks ↗</a></div>
+      </section>
+      <section id="restart" class="panel" aria-labelledby="restart-title">
+        <div class="panel-head"><div><h2 id="restart-title">Pull-the-plug drill</h2><p>Separate live recovery exercise</p></div><span class="pill good">Resumed</span></div>
+        <ol class="restart-list">
+          <li><strong>Saved browser checkpoint</strong><small>Probe ran once</small></li>
+          <li><strong>Worker stopped with SIGKILL</strong><small>Process terminated after the checkpoint</small></li>
+          <li><strong>Omega resumed with reviewer</strong><small>Review ran once using saved evidence</small></li>
+        </ol>
+        <div class="test-foot"><a href="./drill/events.jsonl">Open drill events ↗</a></div>
+      </section>
+    </div>
+
+    <section id="watch" class="panel" aria-labelledby="watch-title">
+      <div class="panel-head"><div><h2 id="watch-title">Unattended watch</h2><p>Select an observation to see its recorded time, browser receipt, and gate.</p></div><a class="sub-link" href="./watch/events.jsonl">Raw log ↗</a></div>
+      <div class="watch-body">
+        <div class="watch-axis mono"><span>09:11 IST</span><span>15:26 IST</span></div>
+        <div id="slots" class="slots" aria-label="Recorded observations"></div>
+        <p id="watch-status" role="status">Loading recorded observations…</p>
+        <dl id="watch-detail" class="watch-detail" hidden><div><dt>Observation</dt><dd id="slot-index"></dd></div><div><dt>Recorded at</dt><dd id="slot-time"></dd></div><div><dt>Browser verification</dt><dd id="slot-browser"></dd></div><div><dt>Exact-commit gate</dt><dd id="slot-gate"></dd></div></dl>
+        <noscript><p>JavaScript enables observation selection. The raw log above contains every result.</p></noscript>
+      </div>
+      <details class="earlier"><summary>Why the first attempt was held</summary><p>The Mac slept mid-run. The first attempt logged 16 stable checks and 10 holds and failed the continuity requirement. The qualifying run shown above started from a fresh live repair.</p></details>
+    </section>
+
+    <section id="evidence" class="panel" aria-labelledby="evidence-title">
+      <div class="panel-head"><div><h2 id="evidence-title">Evidence and reproduction</h2><p>Inspect the submitted repair and run the checks from a clean checkout.</p></div><a class="sub-link" href="./morning-report.html">Printable report ↗</a></div>
+      <div class="coverage">
+        <a href="https://github.com/apexxx01/tab-shift/tree/main/crew"><strong>Crew and recovery</strong><span>Checkpoint persistence, repair scope, and resume without repeating completed work.</span></a>
+        <a href="https://github.com/apexxx01/tab-shift/blob/main/shift/watch.test.mjs"><strong>Watch and hold behavior</strong><span>26-slot cadence, interruptions, failed browser checks, and clock gaps.</span></a>
+        <a href="https://github.com/apexxx01/tab-shift/blob/main/cloud/check-gate.test.mjs"><strong>Commit and quality gates</strong><span>Reject stale, failed, pending, or mismatched checks before review.</span></a>
+      </div>
+      <ul class="receipts">
+        <li><a id="tirion-link" href="./repair/tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json"><strong>Tirion repair receipt</strong><span>Local Ollama · Qwen3:4b</span><b>↗</b></a></li>
+        <li><a href="./repair/candidate.diff"><strong>Candidate patch</strong><span>Scoped change reviewed in PR #10</span><b>↗</b></a></li>
+        <li><a href="https://github.com/apexxx01/tab-shift/runs/155630342366"><strong>Candidate quality gate</strong><span>SonarQube Cloud · e41e59f</span><b>↗</b></a></li>
+        <li><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift"><strong>SonarQube project</strong><span>Main branch and PR analyses</span><b>↗</b></a></li>
+        <li><a href="https://github.com/apexxx01/tab-shift#reproduce-the-baseline"><strong>Reproduce the browser tests</strong><span>Known failing baseline and unchanged verifier</span><b>↗</b></a></li>
+        <li><a href="https://github.com/apexxx01/tab-shift/tree/main/shift"><strong>Run the watch</strong><span>Local setup, cadence, and evidence format</span><b>↗</b></a></li>
+      </ul>
+    </section>
+    <footer><span>Tab Shift · WeMakeDevs Night Shift</span><a href="#overview">Back to overview ↑</a></footer>
+  </main>
+</div>
 </body>
 </html>
