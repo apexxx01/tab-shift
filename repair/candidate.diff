@@ -1,0 +1,13 @@
+diff --git a/fixtures/apg-react/components/RadioGroup/RadioGroup.tsx b/fixtures/apg-react/components/RadioGroup/RadioGroup.tsx
+index 3be281c..501f386 100644
+--- a/fixtures/apg-react/components/RadioGroup/RadioGroup.tsx
++++ b/fixtures/apg-react/components/RadioGroup/RadioGroup.tsx
+@@ -100,7 +100,7 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
+               role="radio"
+               className={`radio${selected ? ' is-checked' : ''}`}
+               aria-checked={selected}
+-              tabIndex={selected ? 0 : -1}
++              tabIndex={selected || (idx === 0 && !options.some(option => option.value === current)) ? 0 : -1}
+               onClick={() => {
+                 radioRefs.current[idx]?.focus();
+                 select(opt.value);

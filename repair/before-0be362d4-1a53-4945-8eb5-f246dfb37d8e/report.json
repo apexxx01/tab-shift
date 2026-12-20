@@ -1,0 +1,26 @@
+{
+  "stats": {
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "a keyboard user reaches, selects and submits an initially empty radio group",
+      "outcomes": [
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "title": "the pointer path still selects and submits the same value",
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    }
+  ]
+}

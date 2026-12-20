@@ -1,0 +1,11 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b",
+  "transport": "loopback",
+  "status": "patched",
+  "tirionExit": 0,
+  "elapsedMs": 6363,
+  "toolCalls": 0,
+  "preimageSha256": "cbacf51c60f47f5c4b32c68d5fe377e228c0be4a210ecdd587126de10795ee49",
+  "postimageSha256": "ad28bf3a1fb0c4107df1341b0599d9ee810e598f84ef2cced244027cb6080c8e"
+}

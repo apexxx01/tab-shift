@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Tab Shift · Morning report</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f8f5ee;
+  --ink: #222723;
+  --muted: #515954;
+  --line: #c1c6ba;
+  --teal: #154b43;
+  --hold: #792e1f;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+main { width: min(68rem, 100% - 2rem); margin-inline: auto; padding-block: 3rem; }
+header { padding-block-end: 1.5rem; border-block-end: 3px solid var(--ink); }
+h1, h2, h3, h4, h5, p, dl, dd { margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.08; }
+h1 { font-size: clamp(2.9rem, 9vw, 5.8rem); letter-spacing: -.055em; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.035em; }
+h3 { font-size: clamp(1.55rem, 4vw, 2.2rem); letter-spacing: -.025em; }
+h4 { font-size: 1rem; }
+h5 { font-size: .89rem; color: var(--muted); }
+p + p { margin-block-start: .5rem; }
+.brand, .shift-window { color: var(--teal); }
+.brand { font-size: .85rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.shift-window { margin-block-start: .85rem; font-weight: 600; }
+a { color: var(--teal); text-underline-offset: .16em; text-decoration-thickness: .08em; }
+a:hover { text-decoration-thickness: .14em; }
+a:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+code { overflow-wrap: anywhere; }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--line); }
+.counts div { padding: .85rem; border-inline-end: 1px solid var(--line); }
+.counts div:first-child { padding-inline-start: 0; }
+.counts div:last-child { border-inline-end: 0; }
+.counts dt { font-weight: 650; font-size: .86rem; }
+.counts dd { font: 2.6rem/1.15 Georgia, "Times New Roman", serif; }
+section { margin-block-start: 2rem; }
+article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line); background: #fffdf8; }
+.case-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem 1rem; }
+.decision { font-size: .9rem; font-weight: 750; color: var(--teal); }
+.held { color: var(--hold); }
+.next { margin-block: .8rem 0; }
+.journeys { margin-block-start: 1.1rem; }
+.focus-pair { display: grid; grid-template-columns: 1fr 1fr; margin-block: .5rem; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.focus-pair > div { background: #f1f2ea; padding: .8rem; }
+.focus-pair p { font-weight: 650; }
+.pointer { margin-block-start: .7rem; }
+.proof { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: .5rem 1rem; border-block-start: 1px solid var(--line); margin-block-start: 1rem; padding-block-start: 1rem; }
+.proof dt { font-weight: 650; }
+.receipts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-block-start: 1rem; }
+.receipts > div { border-block-start: 1px solid var(--line); padding-block: .7rem; }
+.receipts dt { font-weight: 700; }
+.receipts dd + dd { margin-block-start: .25rem; }
+@media (max-width: 35rem) {
+  main { padding-block: 1.6rem; }
+  .focus-pair { grid-template-columns: 1fr; }
+  .proof { grid-template-columns: 1fr; gap: .25rem; }
+  .proof dd + dt { margin-block-start: .55rem; }
+}
+@media print {
+  :root { --paper: white; --ink: black; --line: #999; --teal: black; --hold: black; }
+  main { width: 100%; padding: 0; }
+  h1 { font-size: 38pt; }
+  article, .focus-pair > div { background: white; }
+  article, .receipts > div { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">Tab Shift</p>
+    <h1>Tab Shift morning report</h1>
+    <p><strong>Qualifying run passed.</strong> 6 hours 15 minutes, 26 of 26 stable checks, zero holds.</p>
+    <p><a href="https://github.com/apexxx01/tab-shift/pull/10">Review the live Tirion fix in PR #10</a></p>
+    <p class="shift-window"><time datetime="2026-12-19T03:41:19.360Z">19 Dec 2026, 09:11:19</time> to <time datetime="2026-12-19T09:56:39.688Z">19 Dec 2026, 15:26:39</time> IST</p>
+  </header>
+  <dl class="counts">
+    <div><dt>Ready for review</dt><dd>1</dd></div><div><dt>Held</dt><dd>0</dd></div><div><dt>Healthy</dt><dd>0</dd></div>
+  </dl>
+  <section aria-labelledby="review">
+    <h2 id="review">Review decisions</h2>
+    <article>
+    <div class="case-header">
+      <h3>Contact method radio group</h3>
+      <p class="decision ready">Ready for review</p>
+    </div>
+    
+    
+    <section class="journeys">
+      <h4>Keyboard focus</h4>
+      <div class="focus-pair">
+        <div>
+          <h5>Before</h5>
+          <p>Submit</p>
+          <a href="./repair/before-0be362d4-1a53-4945-8eb5-f246dfb37d8e/report.json">Before Playwright results</a>
+        </div>
+        <div>
+          <h5>After</h5>
+          <p>Email</p>
+          <a href="./repair/after-8554c126-e21d-4c5a-b068-64de9519a5e6/report.json">After Playwright results</a>
+        </div>
+      </div>
+      <p class="pointer"><strong>Pointer control</strong> · Before Passed · After Passed</p>
+    </section>
+  
+    <dl class="proof">
+      <dt>Verifier</dt><dd>passed</dd>
+      <dt>Candidate</dt><dd><code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code> · <a href="./repair/candidate.diff">Scoped diff</a></dd>
+      <dt>Tirion</dt><dd>Tirion through local Ollama · <a href="./repair/tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json">Tirion receipt</a></dd>
+      <dt>SonarQube Cloud</dt><dd>Gate OK · Check success · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Candidate check</a><br>Check head <code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code></dd>
+      <dt>Event check</dt><dd>passed · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Event check receipt</a></dd>
+    </dl>
+  </article>
+  </section>
+  <section aria-labelledby="runs">
+    <h2 id="runs">Run receipts</h2>
+    <p>The public receipts show test outcomes, timing, and gate results. Local process identifiers and runner paths are omitted.</p>
+    <dl class="receipts">
+      <div><dt>Unattended shift</dt>
+    <dd><code>night-20261219T033950Z</code></dd>
+    <dd><a href="./watch/events.jsonl">Shift log</a></dd>
+  </div>
+      <div><dt>Restart drill</dt>
+    <dd><code>drill</code></dd>
+    <dd><a href="./drill/events.jsonl">Drill log</a></dd>
+  </div>
+      <div><dt>Main branch gate</dt><dd>passed · <code>e893d4de8e7cc96bc3d0ec11a39001d60df69a10</code></dd>
+        <dd><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift">Main gate receipt</a></dd>
+      </div>
+    </dl>
+    <p>Probe saved · Reviewer resumed · Probe executions 1 · Reviewer executions 1</p>
+  </section>
+</main>
+</body>
+</html>
