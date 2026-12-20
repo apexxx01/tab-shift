@@ -11,6 +11,7 @@
   <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./field.css">
   <script src="./field.js" defer></script>
+  <script src="./proof.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to the project</a>
@@ -20,7 +21,7 @@
       <a href="#pipeline">System map</a>
       <a href="#verification">Keyboard lab</a>
       <a href="#watch">Run replay</a>
-      <a href="#evidence">Evidence</a>
+      <a href="#proof">Test evidence</a>
     </nav>
     <a class="mast-pr" href="https://github.com/apexxx01/tab-shift/pull/10">Draft PR #10 <span aria-hidden="true">↗</span></a>
   </header>
@@ -30,7 +31,7 @@
         <p class="issue"><span>Night Shift</span><time datetime="2026-12-19">19 Dec 2026</time></p>
         <h1 id="title">Overnight<br>keyboard<br>repair</h1>
         <p class="dek">Tab Shift caught a broken keyboard path, wrote a fix, and verified it for 6h 15m. The patch is ready for a maintainer to review.</p>
-        <a class="button bright" href="#verification">Try the keyboard bug <span aria-hidden="true">↘</span></a>
+        <div class="hero-actions"><a class="button bright" href="#proof">Inspect the tests <span aria-hidden="true">↘</span></a><a class="button outline" href="#verification">Try the bug</a></div>
       </div>
       <figure class="plate">
         <figcaption class="plate-head">
@@ -55,7 +56,7 @@
     <dl class="handoff">
       <div><dt>Unattended coverage</dt><dd>6h 15m</dd><small>09:11–15:26 IST</small></div>
       <div><dt>Stable observations</dt><dd>26<span>/26</span></dd><small>0 holds on the qualifying run</small></div>
-      <div><dt>Human handoff</dt><dd>1</dd><small>Draft repair ready for review</small></div>
+      <div><dt>CI acceptance tests</dt><dd>28<span>/28</span></dd><small>Pinned coordinator suite</small></div>
       <div><dt>Candidate quality gate</dt><dd>Passed</dd><small>SonarQube Cloud · <code>e41e59f</code></small></div>
     </dl>
 
@@ -93,7 +94,6 @@
               <legend>Contact method</legend>
               <label><input type="radio" name="method" value="Email" tabindex="-1">Email</label>
               <label><input type="radio" name="method" value="Phone" tabindex="-1">Phone</label>
-              <label><input type="radio" name="method" value="Mail" tabindex="-1">Mail</label>
             </fieldset>
             <button id="lab-submit" type="submit" class="button bright">Submit sample</button>
           </form>
@@ -108,6 +108,62 @@
           </table>
           <p>The fix makes the first radio option tabbable when no option is selected. Playwright ran the same verifier before and after.</p>
           <div class="inline-links"><a id="before-link" href="./repair/before-0be362d4-1a53-4945-8eb5-f246dfb37d8e/report.json">Before receipt</a><a id="after-link" href="./repair/after-8554c126-e21d-4c5a-b068-64de9519a5e6/report.json">After receipt</a><a href="https://github.com/apexxx01/tab-shift/pull/10/checks">GitHub checks</a></div>
+        </div>
+      </div>
+      <ol class="journey-steps" aria-label="Assertions in the unchanged keyboard test">
+        <li><kbd>Tab</kbd><div><strong>Enter the empty group</strong><span>Focus must land on Email without selecting it.</span></div></li>
+        <li><kbd>↓</kbd><div><strong>Change the selection</strong><span>Phone gains focus and becomes checked. Email stays unchecked.</span></div></li>
+        <li><kbd>Tab</kbd> <kbd>Enter</kbd><div><strong>Submit the selected value</strong><span>The form confirms submission and records <code>phone</code>.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="proof" class="chapter proof" aria-labelledby="proof-title">
+      <header class="chapter-head"><div><h2 id="proof-title">What the tests had to prove</h2><p>The patch had to repair the keyboard path without breaking pointer input, changing the verifier, or slipping past the exact-commit gate.</p></div><a class="button outline" href="./evidence/run-proof.json">Download record</a></header>
+
+      <div class="proof-ledger">
+        <article><span class="proof-origin">Chromium</span><strong>312</strong><p>Browser executions across the qualifying watch</p><small>26 observations × 2 revisions × 6 executions</small></article>
+        <article><span class="proof-origin">GitHub Actions</span><strong>28/28</strong><p>Coordinator acceptance tests passed</p><small>Five suites on the pinned coordinator commit</small></article>
+        <article><span class="proof-origin">Verifier integrity</span><strong>8/8</strong><p>Verifier files matched by SHA-256</p><small>Initial repair verification and all 26 observations</small></article>
+      </div>
+
+      <div id="execution-splits" class="execution-splits" hidden>
+        <div class="execution-band" aria-hidden="true"><span></span><span></span><span></span></div>
+        <ul aria-label="Breakdown of the recorded browser executions">
+          <li><i></i><strong id="baseline-total"></strong> baseline keyboard failures reproduced</li>
+          <li><i></i><strong id="candidate-total"></strong> candidate keyboard passes</li>
+          <li><i></i><strong id="pointer-total"></strong> pointer passes across both revisions</li>
+        </ul>
+      </div>
+
+      <div class="audit" id="run-comparison" hidden>
+        <header class="audit-head"><div><h3>Two attempts, check by check</h3><p>Select a slot to inspect what happened. Use arrow keys to move across a run.</p></div><span class="audit-legend"><i class="stable-key"></i> Stable <i class="held-key"></i> Held</span></header>
+        <div class="audit-rows" id="audit-rows"></div>
+        <article class="audit-detail" id="audit-detail" aria-labelledby="audit-slot-title">
+          <div class="audit-readout" aria-live="polite">
+            <span id="audit-slot-meta"></span><h4 id="audit-slot-title"></h4><p id="audit-slot-copy"></p>
+          </div>
+          <div id="audit-results" hidden></div>
+        </article>
+      </div>
+      <p id="audit-fallback" class="load-note">Open the exported record to inspect both attempts.</p>
+
+      <div class="source-proof">
+        <div>
+          <h3>The guardrails had tests too</h3>
+          <p>The CI run on PR #10 passed all 28 acceptance tests and all six candidate Chromium executions. Expand a suite to see every assertion.</p>
+          <a href="https://github.com/apexxx01/tab-shift/actions/runs/50438923448/job/155630216948">Open the passing CI job</a>
+          <div id="suite-list"></div>
+        </div>
+        <div class="identity-proof">
+          <h3>Evidence bound to one commit</h3>
+          <dl>
+            <div><dt>Pinned fixture</dt><dd><code id="proof-fixture">a26e7523507de0082460782a2fd6ffbf6e38f30c</code></dd></div>
+            <div><dt>PR candidate</dt><dd><code id="proof-candidate">e41e59ff8ffb2de34db3de40de3c344db93098dc</code></dd></div>
+            <div><dt>GitHub check head</dt><dd><code id="proof-check">e41e59ff8ffb2de34db3de40de3c344db93098dc</code></dd></div>
+          </dl>
+          <p><strong>Exact SHA matched.</strong> SonarQube Cloud returned <code>OK</code> and GitHub recorded the successful check. The watch rechecked that verdict on every observation.</p>
+          <div class="inline-links"><a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Open the exact-commit check</a><a href="./repair/candidate.diff">Inspect the one-line patch</a></div>
+          <details id="proof-hash-list" hidden><summary>Show the eight verifier hashes</summary><dl id="proof-hashes"></dl></details>
         </div>
       </div>
     </section>
@@ -143,7 +199,7 @@
           <ol id="drill-points" class="drill-points"></ol>
           <div class="checkpoint" aria-live="polite"><span id="drill-time"></span><strong id="drill-title"></strong><p id="drill-copy"></p></div>
         </div>
-        <div class="drill-footer"><button id="drill-play" type="button" class="button outline"><span aria-hidden="true">▶</span> Replay restart</button><p>Probe ran once. Review ran once.</p></div>
+        <div class="drill-footer"><button id="drill-play" type="button" class="button outline"><span aria-hidden="true">▶</span> Replay restart</button><p>Probe ran once. Review ran once. <span id="restart-gap"></span></p></div>
       </div>
       <p id="drill-load" class="load-note">The worker resumed from its saved checkpoint after SIGKILL.</p>
     </section>
