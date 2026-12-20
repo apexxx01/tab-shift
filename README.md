@@ -4,6 +4,12 @@ A keyboard user should be able to choose a contact method and submit a form. Tab
 
 Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Omega keeps the browser evidence through a restart, then hands a bounded repair to Tirion. The candidate can move to human review after the unchanged keyboard test and the SonarQube Cloud gate pass for its exact commit.
 
+## Live qualifying run
+
+Tab Shift completed a 6-hour-15-minute unattended watch on December 19, 2026. All 26 checks passed with zero holds. The unchanged Playwright keyboard test and SonarQube Cloud passed on the exact commit in the draft repair PR.
+
+[Morning report and run receipts](https://apexxx01.github.io/tab-shift/) · [Live Tirion repair PR #10](https://github.com/apexxx01/tab-shift/pull/10) · [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=apexxx01_tab-shift)
+
 ## Reproduce the baseline
 
 Use Node.js 22.18 or later. The historical fixture has a known keyboard regression. The unchanged verifier should record three keyboard failures and three passing pointer controls.
@@ -36,8 +42,6 @@ The output directory holds the browser evidence, scoped candidate, and review de
 Set `TAB_SHIFT_CREW_RUN_DIR` to a fresh child of the artifact root and use `node crew/run.mjs drill --live` to kill the repair worker at the saved checkpoint and resume verification. This is a separate restart drill. Omitting `--live` selects a labeled scripted exercise with no live repair credit.
 
 See [the overnight watch](shift/README.md) for the 6-hour qualifying run and [the morning report guide](report/README.md) for the browser-readable handoff.
-
-[SonarQube Cloud project](https://sonarcloud.io/project/overview?id=apexxx01_tab-shift) · [First live repair PR](https://github.com/apexxx01/tab-shift/pull/1)
 
 ## Tools and attribution
 
