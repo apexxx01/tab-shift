@@ -12,7 +12,7 @@
 <body>
 <a class="skip button" href="#main">Skip to report</a>
 <aside class="rail">
-  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">↹</span><span>Tab Shift<small>Night Shift console</small></span></a>
+  <a class="brand" href="#overview"><span class="mark" aria-hidden="true">↹</span><span>Tab Shift<small>Keyboard repair</small></span></a>
   <nav aria-label="Report sections">
     <a href="#overview" class="active"><span aria-hidden="true">▦</span> Overview</a>
     <a href="#pipeline"><span aria-hidden="true">⇢</span> Repair pipeline</a>
@@ -28,23 +28,29 @@
   </div>
 </aside>
 <div class="workspace">
-  <header class="top"><span>Morning report <span class="top-divider">/</span> <span class="muted mono">19 DEC 2026</span></span><span class="pill neutral"><i></i> Recorded run</span></header>
+  <header class="top"><span>Run console <span class="top-divider">/</span> <span class="muted mono">19 DEC 2026</span></span><span class="pill neutral"><i></i> Recorded run</span></header>
   <main id="main">
     <section id="overview" class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><i></i> Accessibility repair · Contact form</p>
-        <h1 id="hero-title">The keyboard fix<br> <em>made it to review.</em></h1>
-        <p>Tab Shift found a keyboard regression, handed a scoped repair to Tirion, and verified the same journey on the exact commit. Omega ran the overnight shift and preserved progress through a separate restart drill.</p>
+        <p class="eyebrow"><i></i> DEC 19 HANDOFF / CONTACT FORM</p>
+        <h1 id="hero-title">An overnight crew<br> for <em>keyboard bugs.</em></h1>
+        <p>Omega coordinates the shift. Tirion writes the patch. Playwright and SonarQube verify it before a maintainer reviews the diff.</p>
         <div class="actions"><a class="button primary" href="#verification">See what changed <span aria-hidden="true">↓</span></a><a class="button" href="https://github.com/apexxx01/tab-shift/pull/10">Open draft PR #10 ↗</a></div>
       </div>
       <article class="panel verdict">
-        <div class="panel-head"><span>Final disposition</span><span class="pill good"><i></i> Ready for review</span></div>
+        <div class="panel-head"><span>Focus path</span><span class="pill good"><i></i> Ready for review</span></div>
         <div class="verdict-body">
-          <p class="mono eyebrow">KEYBOARD FOCUS AFTER TAB</p>
-          <div class="focal"><div><small>Baseline</small><strong class="bad-text">Submit</strong></div><b aria-hidden="true">→</b><div><small>Candidate</small><strong class="good-text">Email</strong></div></div>
-          <p>Tab now enters the contact-method radio group. A maintainer can inspect and merge the draft.</p>
+          <div class="path-key" aria-hidden="true"><span>START</span><span>CONTACT METHOD</span><span>END</span></div>
+          <div class="focus-track bad-track">
+            <div class="track-label"><span>Before</span><span>Radio group skipped</span></div>
+            <div class="track-steps" role="img" aria-label="Before: pressing Tab from Name lands on Submit, skipping the radio group."><span>Name</span><span class="skipped">Email</span><strong>Submit</strong></div>
+          </div>
+          <div class="focus-track good-track">
+            <div class="track-label"><span>After</span><span>Radio group reached</span></div>
+            <div class="track-steps" role="img" aria-label="After: pressing Tab from Name lands on Email."><span>Name</span><strong>Email</strong><span>Submit</span></div>
+          </div>
         </div>
-        <div class="verdict-foot mono"><span>EXACT CANDIDATE</span><a href="https://github.com/apexxx01/tab-shift/pull/10/commits/e41e59ff8ffb2de34db3de40de3c344db93098dc">e41e59f ↗</a></div>
+        <div class="verdict-foot mono"><span>VERIFIED CANDIDATE</span><a href="https://github.com/apexxx01/tab-shift/pull/10/commits/e41e59ff8ffb2de34db3de40de3c344db93098dc">e41e59f ↗</a></div>
       </article>
     </section>
 
@@ -56,7 +62,7 @@
     </dl>
 
     <section id="pipeline" class="panel" aria-labelledby="pipeline-title">
-      <div class="panel-head"><div><h2 id="pipeline-title">Repair pipeline</h2><p>How the crew moved the regression to human review</p></div><span class="pill neutral">5 stages</span></div>
+      <div class="panel-head"><div><h2 id="pipeline-title">Repair pipeline</h2><p>Follow the handoff from observation to draft PR.</p></div><button id="replay" class="button compact" type="button" hidden><span aria-hidden="true">▷</span> Replay handoff</button></div>
       <div class="pipeline">
         <button type="button" class="stage" aria-pressed="true" data-step="0"><span class="mono">01 / OBSERVE</span><strong>Omega</strong><small>Capture and persist</small></button>
         <button type="button" class="stage" aria-pressed="false" data-step="1"><span class="mono">02 / REPAIR</span><strong>Tirion</strong><small>Apply bounded patch</small></button>
@@ -88,12 +94,19 @@
     </div>
 
     <section id="watch" class="panel" aria-labelledby="watch-title">
-      <div class="panel-head"><div><h2 id="watch-title">Unattended watch</h2><p>Select an observation to see its recorded time, browser receipt, and gate.</p></div><a class="sub-link" href="./watch/events.jsonl">Raw log ↗</a></div>
+      <div class="panel-head"><div><h2 id="watch-title">Unattended watch</h2><p>Each bar shows the recorded duration of an observation.</p></div><a class="sub-link" href="./watch/events.jsonl">Open watch log ↗</a></div>
       <div class="watch-body">
-        <div class="watch-axis mono"><span>09:11 IST</span><span>15:26 IST</span></div>
-        <div id="slots" class="slots" aria-label="Recorded observations"></div>
+        <div id="chart" hidden>
+          <div class="chart-head"><span><i></i> Stable observation</span><span id="chart-range" class="mono"></span></div>
+          <div class="chart-plot">
+            <div class="chart-scale mono" id="chart-scale" aria-hidden="true"></div>
+            <div id="slots" class="slots" role="group" aria-label="Recorded observations. Select a bar for details."></div>
+          </div>
+          <div class="watch-axis mono"><span>09:11 IST</span><span>15:26 IST</span></div>
+          <div class="watch-controls"><button type="button" class="button compact" id="prior">← Previous check</button><button type="button" class="button compact" id="next">Next check →</button></div>
+        </div>
         <p id="watch-status" role="status">Loading recorded observations…</p>
-        <dl id="watch-detail" class="watch-detail" hidden><div><dt>Observation</dt><dd id="slot-index"></dd></div><div><dt>Recorded at</dt><dd id="slot-time"></dd></div><div><dt>Browser verification</dt><dd id="slot-browser"></dd></div><div><dt>Exact-commit gate</dt><dd id="slot-gate"></dd></div></dl>
+        <dl id="watch-detail" class="watch-detail" hidden><div><dt>Observation</dt><dd id="slot-index"></dd></div><div><dt>Recorded at</dt><dd id="slot-time"></dd></div><div><dt>Check duration</dt><dd id="slot-duration"></dd></div><div><dt>Browser evidence</dt><dd id="slot-browser"></dd></div><div><dt>Exact-commit gate</dt><dd id="slot-gate"></dd></div></dl>
         <noscript><p>JavaScript enables observation selection. The raw log above contains every result.</p></noscript>
       </div>
       <details class="earlier"><summary>Why the first attempt was held</summary><p>The Mac slept mid-run. The first attempt logged 16 stable checks and 10 holds and failed the continuity requirement. The qualifying run shown above started from a fresh live repair.</p></details>

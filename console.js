@@ -9,17 +9,50 @@ const stages = [
 ];
 
 const stageButtons = document.querySelectorAll(".stage");
+const replay = document.querySelector("#replay");
+const readout = document.querySelector(".stage-detail");
+let replayTimer;
+
+function selectStage(index) {
+  const [title, copy, url, label] = stages[index];
+  stageButtons.forEach((button, step) => button.setAttribute("aria-pressed", String(step === index)));
+  document.querySelector("#stage-title").textContent = title;
+  document.querySelector("#stage-copy").textContent = copy;
+  const link = document.querySelector("#stage-link");
+  link.href = url;
+  link.textContent = label;
+  readout.classList.remove("flash");
+  requestAnimationFrame(() => requestAnimationFrame(() => readout.classList.add("flash")));
+}
+
+function stopReplay() {
+  window.clearInterval(replayTimer);
+  replayTimer = undefined;
+  replay.textContent = "▷ Replay handoff";
+}
+
 for (const button of stageButtons) {
   button.addEventListener("click", () => {
-    const [title, copy, url, label] = stages[Number(button.dataset.step)];
-    for (const other of stageButtons) other.setAttribute("aria-pressed", String(other === button));
-    document.querySelector("#stage-title").textContent = title;
-    document.querySelector("#stage-copy").textContent = copy;
-    const link = document.querySelector("#stage-link");
-    link.href = url;
-    link.textContent = label;
+    stopReplay();
+    selectStage(Number(button.dataset.step));
   });
 }
+
+replay.hidden = false;
+replay.addEventListener("click", () => {
+  if (replayTimer !== undefined) {
+    stopReplay();
+    return;
+  }
+  let step = 0;
+  selectStage(step);
+  replay.textContent = "■ Stop replay";
+  replayTimer = window.setInterval(() => {
+    step += 1;
+    selectStage(step);
+    if (step === stages.length - 1) stopReplay();
+  }, 1400);
+});
 
 const navigation = document.querySelectorAll("nav a");
 function updateNavigation() {
@@ -38,12 +71,18 @@ const timeFormat = new Intl.DateTimeFormat("en-IN", {
 });
 const grid = document.querySelector("#slots");
 const status = document.querySelector("#watch-status");
+const prior = document.querySelector("#prior");
+const next = document.querySelector("#next");
+const duration = event => (event.finishedElapsedMs - event.startedElapsedMs) / 1000;
 
 function showObservation(observation, button, total) {
   for (const slot of grid.children) slot.setAttribute("aria-pressed", String(slot === button));
   document.querySelector("#slot-index").textContent = `${observation.index + 1} of ${total}`;
   document.querySelector("#slot-time").textContent = `${timeFormat.format(new Date(observation.startedAtUtc))} IST`;
   document.querySelector("#slot-browser").textContent = observation.browser?.reason || (observation.browser?.candidateReportSha256 ? "Receipt recorded" : "Receipt unavailable");
+  document.querySelector("#slot-duration").textContent = `${duration(observation).toFixed(1)} s`;
+  prior.disabled = observation.index === 0;
+  next.disabled = observation.index === total - 1;
   document.querySelector("#slot-gate").textContent = observation.gate?.qualityGateStatus === "OK" ? "Passed" : (observation.gate?.qualityGateStatus || "Unavailable");
   status.hidden = observation.reasons.length === 0;
   status.textContent = observation.reasons.join(" · ");
@@ -57,19 +96,44 @@ async function loadWatch() {
     .filter(event => event.kind === "observation-finished");
   if (!observations.length) throw new Error("No observations found");
 
-  for (const observation of observations) {
+  const durations = observations.map(duration);
+  const longest = Math.max(...durations);
+  const limit = Math.ceil(longest / 10) * 10;
+  document.querySelector("#chart-range").textContent = `${Math.min(...durations).toFixed(1)}–${longest.toFixed(1)} s observed`;
+  const scale = document.querySelector("#chart-scale");
+  for (const seconds of [limit, limit / 2, 0]) {
+    const label = document.createElement("span");
+    label.textContent = `${seconds}s`;
+    scale.append(label);
+  }
+
+  let selected = observations.length - 1;
+  function select(index) {
+    selected = index;
+    showObservation(observations[index], grid.children[index], observations.length);
+  }
+
+  for (const [index, observation] of observations.entries()) {
     const number = String(observation.index + 1).padStart(2, "0");
     const held = observation.reasons.length > 0;
     const button = document.createElement("button");
     button.type = "button";
     button.className = held ? "slot held" : "slot";
-    button.textContent = number;
+    const label = document.createElement("span");
+    label.textContent = number;
+    label.setAttribute("aria-hidden", "true");
+    button.append(label);
+    button.style.setProperty("--bar", `${duration(observation) / limit}`);
+    button.title = `Check ${number} · ${duration(observation).toFixed(1)} s`;
     button.setAttribute("aria-label", `Observation ${number}, ${held ? "held" : "stable"}`);
     button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => showObservation(observation, button, observations.length));
+    button.addEventListener("click", () => select(index));
     grid.append(button);
   }
-  showObservation(observations.at(-1), grid.lastElementChild, observations.length);
+  prior.addEventListener("click", () => select(selected - 1));
+  next.addEventListener("click", () => select(selected + 1));
+  document.querySelector("#chart").hidden = false;
+  select(selected);
 }
 
 loadWatch().catch(() => {
