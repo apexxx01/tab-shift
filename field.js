@@ -16,115 +16,55 @@ function updateNavigation() {
 window.addEventListener("hashchange", updateNavigation);
 updateNavigation();
 
-function focusMap() {
-  const canvas = $("#focus-map");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const replay = $("#route-replay");
-  const routeStatus = $("#route-cursor");
-  const email = $(".route-email");
-  const submit = $(".route-submit");
-  const frame = canvas.parentElement;
-  let width = 0;
-  let height = 0;
-  let start = null;
-  let raf = 0;
+function focusDemo() {
+  const demo = $("#first-tab");
+  const key = $("#tab-key");
+  const modes = [...demo.querySelectorAll("[data-version]")];
+  const destination = $("#focus-destination");
+  const explanation = $("#focus-explanation");
+  let timer;
+  let frame;
 
-  function stroke(points, color, ratio, dashed) {
-    const legs = points.slice(1).map(([x, y], index) => Math.hypot(x - points[index][0], y - points[index][1]));
-    let remaining = ratio * legs.reduce((total, leg) => total + leg, 0);
-    let tip = points[0];
-    ctx.beginPath();
-    ctx.moveTo(...tip);
-    for (const [index, length] of legs.entries()) {
-      const [x, y] = points[index];
-      const [endX, endY] = points[index + 1];
-      const progress = Math.min(remaining / length, 1);
-      tip = [x + (endX - x) * progress, y + (endY - y) * progress];
-      ctx.lineTo(...tip);
-      remaining -= length;
-      if (remaining <= 0) break;
-    }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.setLineDash(dashed ? [5, 6] : []);
-    ctx.stroke();
-    if (ratio > 0 && ratio < 1) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(...tip, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  const outcomes = {
+    before: ["Submit", "Before the fix, Tab skipped the contact-method group."],
+    after: ["Email", "After the fix, Tab reached the first radio option."],
+  };
+
+  function settle() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    const [target, result] = outcomes[demo.dataset.mode];
+    demo.dataset.phase = "settled";
+    destination.textContent = target;
+    explanation.textContent = result;
   }
 
-  function paint(before, after) {
-    ctx.clearRect(0, 0, width, height);
-    const x = ratio => ratio * width;
-    const y = ratio => ratio * height;
-    stroke([[x(.16),y(.5)],[x(.16),y(.24)],[x(.84),y(.24)],[x(.84),y(.5)]], "#a33221", before, true);
-    stroke([[x(.16),y(.5)],[x(.16),y(.70)],[x(.5),y(.70)],[x(.5),y(.5)]], "#204fc3", after, false);
-    const submitTarget = before === 1 ? "before" : "";
-    const emailTarget = after === 1 ? "after" : "";
-    if (submit.dataset.target !== submitTarget) submit.dataset.target = submitTarget;
-    if (email.dataset.target !== emailTarget) email.dataset.target = emailTarget;
-  }
-
-  function resize() {
-    width = frame.clientWidth;
-    height = frame.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    paint(1, 1);
-  }
-
-  function tick(now) {
-    start ??= now;
-    const elapsed = now - start;
-    const before = Math.min(elapsed / 780, 1);
-    const after = Math.max(0, Math.min((elapsed - 1100) / 710, 1));
-    if (elapsed >= 1820) {
-      paint(1, 1);
-      routeStatus.textContent = "Before and after";
-      raf = 0;
+  function replay(mode) {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    demo.dataset.mode = mode;
+    for (const button of modes) button.setAttribute("aria-pressed", String(button.dataset.version === mode));
+    if (reducedMotion.matches) {
+      settle();
       return;
     }
-    const label = elapsed < 1100 ? "Before: skipped to Submit" : "After: stopped at Email";
-    if (routeStatus.textContent !== label) routeStatus.textContent = label;
-    paint(before, after);
-    raf = requestAnimationFrame(tick);
+    demo.dataset.phase = "ready";
+    destination.textContent = "Name";
+    explanation.textContent = "Following the first Tab from Name.";
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        demo.dataset.phase = "tracing";
+        timer = setTimeout(settle, 590);
+      });
+    });
   }
 
-  function play() {
-    if (reducedMotion.matches) {
-      paint(1, 1);
-      return;
-    }
-    cancelAnimationFrame(raf);
-    start = null;
-    raf = requestAnimationFrame(tick);
-  }
-
-  function motionChanged() {
-    replay.hidden = reducedMotion.matches;
-    if (reducedMotion.matches) {
-      cancelAnimationFrame(raf);
-      routeStatus.textContent = "Before and after";
-      paint(1, 1);
-    }
-  }
-
-  resize();
-  new ResizeObserver(resize).observe(frame);
-  replay.addEventListener("click", play);
-  reducedMotion.addEventListener("change", motionChanged);
-  motionChanged();
-  if (!location.hash || location.hash === "#overview") play();
+  for (const button of modes) button.addEventListener("click", () => replay(button.dataset.version));
+  key.addEventListener("click", () => replay(demo.dataset.mode));
+  reducedMotion.addEventListener("change", settle);
+  $(".scope-modes").hidden = $("#key-hint").hidden = key.hidden = false;
 }
-focusMap();
+focusDemo();
 
 function playback(control, count, seek, opts) {
   let timer = null;

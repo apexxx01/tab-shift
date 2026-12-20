@@ -9,8 +9,8 @@
   <title>Tab Shift — Night Shift run 10</title>
   <link rel="icon" href="./tab-shift.png" type="image/png">
   <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field.css?v=evidence">
-  <script src="./field.js" defer></script>
+  <link rel="stylesheet" href="./field.css?v=first-tab">
+  <script src="./field.js?v=first-tab" defer></script>
   <script src="./proof.js?v=evidence" defer></script>
 </head>
 <body>
@@ -28,28 +28,41 @@
   <main id="main" class="container">
     <section id="overview" class="intro" aria-labelledby="title">
       <div class="intro-copy">
-        <p class="issue"><span>Night Shift</span><time datetime="2026-12-19">19 Dec 2026</time></p>
-        <h1 id="title">Overnight<br>keyboard<br>repair</h1>
-        <p class="dek">Tab Shift caught a broken keyboard path, wrote a fix, and verified it for 6h 15m. The patch is ready for a maintainer to review.</p>
-        <div class="hero-actions"><a class="button bright" href="#proof">Inspect the tests <span aria-hidden="true">↘</span></a><a class="button outline" href="#verification">Try the bug</a></div>
+        <p class="issue"><span>WeMakeDevs Night Shift</span><time datetime="2026-12-19">19 Dec 2026</time></p>
+        <h1 id="title"><span>One Tab.</span> <span>Wrong turn.</span></h1>
+        <p class="dek">Tab skipped the contact method and landed on Submit. Tab Shift repaired the keyboard path, then rechecked the fix for 6h 15m.</p>
+        <div class="hero-actions"><a class="button bright" href="#proof">See the test evidence <span aria-hidden="true">↘</span></a><a class="button outline" href="#verification">Try the full form</a></div>
       </div>
-      <figure class="plate">
-        <figcaption class="plate-head">
-          <div><strong>Where Tab landed</strong><span>Contact-method form / First Tab from Name</span></div>
-          <button id="route-replay" type="button" class="outline" hidden><span aria-hidden="true">▶</span> Replay paths</button>
+      <figure class="first-tab" id="first-tab" data-mode="before" data-phase="settled">
+        <figcaption class="scope-head">
+          <div><strong>First Tab from Name</strong><span>Contact-method form</span></div>
+          <div class="scope-modes" role="group" aria-label="Choose a recorded focus path" hidden>
+            <button type="button" data-version="before" aria-pressed="true">Before</button>
+            <button type="button" data-version="after" aria-pressed="false">After</button>
+          </div>
         </figcaption>
-        <div class="plot-paper">
-          <div class="route-status"><span id="route-cursor">Before and after</span><span class="plate-mode">Recorded focus paths</span></div>
-          <div class="route-frame">
-            <canvas id="focus-map" aria-hidden="true"></canvas>
-            <div class="route-key route-name"><span>01</span><strong>Name</strong></div>
-            <div class="route-key route-email"><span>02</span><strong>Email</strong></div>
-            <div class="route-key route-submit"><span>03</span><strong>Submit</strong></div>
-            <span class="map-note map-before">Skips radio group</span>
-            <span class="map-note map-after">Enters radio group</span>
+        <div class="scope-body">
+          <div class="scope-board">
+            <div class="scope-grid" aria-hidden="true"></div>
+            <button type="button" id="tab-key" class="tab-key" aria-label="Replay the first Tab" hidden>
+              <span class="key-face"><span>Tab</span><span aria-hidden="true">↹</span></span>
+            </button>
+            <p class="key-hint" id="key-hint" hidden>Press the key to replay the focus jump.</p>
+          </div>
+          <div class="scope-trace">
+            <div class="trace-track" aria-hidden="true"><span class="trace-line"></span><span class="trace-packet"></span></div>
+            <ol class="position-list" aria-label="Form controls in document order">
+              <li class="position origin"><span>Input</span><strong>Name</strong></li>
+              <li class="position radio"><span>Radio option</span><strong>Email</strong></li>
+              <li class="position submit"><span>Form action</span><strong>Submit</strong></li>
+            </ol>
           </div>
         </div>
-        <div class="route-legend"><span><i class="sample failed"></i> Before: Name → Submit</span><span><i class="sample repaired"></i> After: Name → Email</span></div>
+        <div class="scope-result">
+          <div class="result-destination"><span>Focus landed on</span><strong id="focus-destination">Submit</strong></div>
+          <p id="focus-explanation" role="status">Before the fix, Tab skipped the contact-method group.</p>
+        </div>
+        <noscript><p class="no-demo">Before the fix, Tab moved from Name to Submit. After the fix, it moved from Name to Email.</p></noscript>
       </figure>
     </section>
 
