@@ -9,8 +9,8 @@
   <title>Tab Shift — Night Shift run 10</title>
   <link rel="icon" href="./tab-shift.png" type="image/png">
   <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field.css?v=watch-recovery">
-  <script src="./field.js?v=first-tab" defer></script>
+  <link rel="stylesheet" href="./field.css?v=recovery-entry">
+  <script src="./field.js?v=recovery-entry" defer></script>
   <script src="./proof.js?v=evidence" defer></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
     <nav aria-label="Project sections">
       <a href="#pipeline">System map</a>
       <a href="#verification">Keyboard lab</a>
-      <a href="#watch">Run replay</a>
+      <a href="#watch">Run &amp; recovery</a>
       <a href="#proof">Test evidence</a>
     </nav>
     <a class="mast-pr" href="https://github.com/apexxx01/tab-shift/pull/10">Draft PR #10 <span aria-hidden="true">↗</span></a>
@@ -32,6 +32,11 @@
         <h1 id="title"><span>One Tab.</span> <span>Wrong turn.</span></h1>
         <p class="dek">Tab skipped the contact method and landed on Submit. Tab Shift repaired the keyboard path, then rechecked the fix for 6h 15m.</p>
         <div class="hero-actions"><a class="button bright" href="./demo.html">Watch the demo</a><a class="button outline" href="#proof">See the test evidence <span aria-hidden="true">↘</span></a></div>
+        <a class="hero-recovery" href="#watch-recovery">
+          <span class="hero-recovery-kill" aria-hidden="true">SIGKILL</span>
+          <span class="hero-recovery-result"><strong>Watch recovery</strong><span>1 check retained, 2 more ran on schedule</span></span>
+          <span class="hero-recovery-arrow" aria-hidden="true">↘</span>
+        </a>
       </div>
       <figure class="first-tab" id="first-tab" data-mode="before" data-phase="settled">
         <figcaption class="scope-head">
@@ -202,7 +207,7 @@
         </dl>
       </div>
       <p id="watch-load" class="load-note">The raw log above contains all 26 observations.</p>
-      <section id="watch-recovery" class="watch-recovery" aria-labelledby="recovery-title">
+      <section id="watch-recovery" class="watch-recovery" aria-labelledby="recovery-title" tabindex="-1">
         <header>
           <div><h3 id="recovery-title">The watch can pick up after a crash</h3><p>In a separate live rehearsal, we sent SIGKILL after check 1. A new coordinator resumed at 14:39:08 IST.</p></div>
           <span>Dec 21 live rehearsal</span>

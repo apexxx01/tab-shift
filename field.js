@@ -8,8 +8,10 @@ const ist = new Intl.DateTimeFormat("en-IN", {
 const time = iso => `${ist.format(new Date(iso))} IST`;
 
 function updateNavigation() {
+  const target = document.getElementById(location.hash.slice(1));
   document.querySelectorAll("nav a").forEach(link => {
-    if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+    const section = document.getElementById(link.hash.slice(1));
+    if (target && section?.contains(target)) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
 }
