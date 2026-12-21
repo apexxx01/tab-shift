@@ -1,0 +1,27 @@
+{
+  "baseSha": "37569e8e4630f57b57109fc62c1275d5fbab5cb8",
+  "mode": "live",
+  "case": "false-positive",
+  "decision": "held",
+  "reason": "regression-absent",
+  "probe": {
+    "outcome": "passed",
+    "keyboard": [
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "pointer": [
+      "passed",
+      "passed",
+      "passed"
+    ]
+  },
+  "repair": {
+    "status": "held",
+    "reason": "regression-absent"
+  },
+  "verifier": {
+    "status": "held"
+  }
+}

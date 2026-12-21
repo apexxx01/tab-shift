@@ -115,9 +115,13 @@ article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px
       <dt>Candidate</dt><dd><code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code> · <a href="./repair/candidate.diff">Scoped diff</a></dd>
       <dt>Tirion</dt><dd>Tirion through local Ollama · <a href="./repair/tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json">Tirion receipt</a></dd>
       <dt>SonarQube Cloud</dt><dd>Gate OK · Check success · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Candidate check</a><br>Check head <code>e41e59ff8ffb2de34db3de40de3c344db93098dc</code></dd>
-      <dt>Event check</dt><dd>passed · <a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Event check receipt</a></dd>
+      <dt>GitHub browser check</dt><dd>Passed · <a href="https://github.com/apexxx01/tab-shift/actions/runs/50438923448/job/155630216948">Locked keyboard journey</a></dd>
     </dl>
   </article>
+  </section>
+  <section aria-labelledby="held-attempt">
+    <h2 id="held-attempt">What went wrong on the first attempt</h2>
+    <p>The machine slept and the continuity checks held the candidate. That run recorded 16 stable observations and 10 holds. The second run started fresh and completed all 26 observations. <a href="./#proof">Compare both attempts</a>.</p>
   </section>
   <section aria-labelledby="runs">
     <h2 id="runs">Run receipts</h2>
@@ -125,17 +129,17 @@ article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px
     <dl class="receipts">
       <div><dt>Unattended shift</dt>
     <dd><code>night-20261219T033950Z</code></dd>
-    <dd><a href="./watch/events.jsonl">Shift log</a></dd>
+    <dd><a href="https://github.com/apexxx01/tab-shift/blob/main/runs/2026-12-19-qualifying/watch.jsonl">Shift log in the repository</a></dd>
   </div>
       <div><dt>Restart drill</dt>
     <dd><code>drill</code></dd>
     <dd><a href="./drill/events.jsonl">Drill log</a></dd>
   </div>
-      <div><dt>Main branch gate</dt><dd>passed · <code>e893d4de8e7cc96bc3d0ec11a39001d60df69a10</code></dd>
-        <dd><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift">Main gate receipt</a></dd>
+      <div><dt>Main branch gate</dt><dd>passed · <code>cee7a28d9ea50060eb492ef8194bda533e72fdcb</code></dd>
+        <dd><a href="https://github.com/apexxx01/tab-shift/runs/156557880863">Main gate receipt for this commit</a></dd>
       </div>
     </dl>
-    <p>Probe saved · Reviewer resumed · Probe executions 1 · Reviewer executions 1</p>
+    <p>Repair checkpoint saved before SIGKILL. A new Omega worker resumed at verification, then ran review. The probe and repair each ran once.</p>
   </section>
 </main>
 </body>

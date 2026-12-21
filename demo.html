@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000">
+  <meta name="description" content="Watch Tab Shift reproduce a keyboard regression, write a repair with Tirion, recover an Omega worker after SIGKILL, and verify the overnight result.">
+  <title>Tab Shift · Night Shift demo</title>
+  <link rel="icon" href="./tab-shift.png" type="image/png">
+  <link rel="stylesheet" href="./field.css?v=first-tab">
+  <style>
+    .screen { max-width: 1050px; padding-block: 25px 45px; }
+    .screen h1 { margin: 16px 0; font-size: clamp(49px, 8vw, 89px); }
+    .screen video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #121610; border: 1px solid var(--line); }
+    .screen p { max-width: 65ch; color: var(--muted); margin: 0 0 17px; }
+    .screen .hero-actions { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <header class="mast container">
+    <a class="brand" href="./"><img src="./tab-shift.png" width="36" height="36" alt=""> Tab Shift</a>
+    <a class="mast-pr" href="https://github.com/apexxx01/tab-shift#for-judges">Judge's guide</a>
+  </header>
+  <main class="container screen">
+    <h1>Watch the night shift</h1>
+    <p>See the same keyboard test fail and pass, interrupt a live Omega worker, and follow the evidence to the morning handoff.</p>
+    <video controls playsinline preload="metadata" poster="./media/demo-poster.jpg">
+      <source src="./media/tab-shift-demo.mp4" type="video/mp4">
+      <a href="./media/tab-shift-demo.mp4">Open the MP4</a>
+    </video>
+    <div class="hero-actions">
+      <a class="button bright" href="./#verification">Try the keyboard bug</a>
+      <a class="button outline" href="./morning-report.html">Morning report</a>
+      <a class="button outline" href="./media/tab-shift-demo.mp4">Open MP4</a>
+    </div>
+  </main>
+</body>
+</html>

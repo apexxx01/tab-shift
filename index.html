@@ -31,7 +31,7 @@
         <p class="issue"><span>WeMakeDevs Night Shift</span><time datetime="2026-12-19">19 Dec 2026</time></p>
         <h1 id="title"><span>One Tab.</span> <span>Wrong turn.</span></h1>
         <p class="dek">Tab skipped the contact method and landed on Submit. Tab Shift repaired the keyboard path, then rechecked the fix for 6h 15m.</p>
-        <div class="hero-actions"><a class="button bright" href="#proof">See the test evidence <span aria-hidden="true">↘</span></a><a class="button outline" href="#verification">Try the full form</a></div>
+        <div class="hero-actions"><a class="button bright" href="./demo.html">Watch the demo</a><a class="button outline" href="#proof">See the test evidence <span aria-hidden="true">↘</span></a></div>
       </div>
       <figure class="first-tab" id="first-tab" data-mode="before" data-phase="settled">
         <figcaption class="scope-head">
@@ -212,7 +212,7 @@
           <ol id="drill-points" class="drill-points"></ol>
           <div class="checkpoint" aria-live="polite"><span id="drill-time"></span><strong id="drill-title"></strong><p id="drill-copy"></p></div>
         </div>
-        <div class="drill-footer"><button id="drill-play" type="button" class="button outline"><span aria-hidden="true">▶</span> Replay restart</button><p>Probe ran once. Review ran once. <span id="restart-gap"></span></p></div>
+        <div class="drill-footer"><button id="drill-play" type="button" class="button outline"><span aria-hidden="true">▶</span> Replay restart</button><a href="https://github.com/apexxx01/tab-shift#interrupt-and-resume-a-live-worker">Try the judge-controlled restart</a><p>Probe ran once. Review ran once. <span id="restart-gap"></span></p></div>
       </div>
       <p id="drill-load" class="load-note">The worker resumed from its saved checkpoint after SIGKILL.</p>
     </section>
@@ -223,6 +223,9 @@
         <li><strong>Repair</strong><span>Tirion via local Ollama · Qwen3:4b</span><a id="tirion-link" href="./repair/tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json">Model receipt</a><a href="https://github.com/apexxx01/tab-shift/pull/10">Draft PR #10</a></li>
         <li><strong>Quality gate</strong><span>GitHub and SonarQube checked the same candidate SHA</span><a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Candidate check</a><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift">SonarQube project</a></li>
         <li><strong>Browser test</strong><span>Locked keyboard and pointer journeys on Chromium</span><a href="https://github.com/apexxx01/tab-shift#reproduce-the-baseline">Reproduce baseline</a><a href="https://github.com/apexxx01/tab-shift/tree/main/verification">Verifier source</a></li>
+        <li><strong>Build-time Sonar</strong><span>Tirion-assisted CI hardening went from Sonar failure to pass</span><a href="https://github.com/apexxx01/tab-shift/runs/154977684862">Failed gate</a><a href="https://github.com/apexxx01/tab-shift/runs/154978921526">Passed gate</a></li>
+        <li><strong>Exact-head hold</strong><span>The coordinator held the wrong draft and accepted PR #10</span><a href="https://github.com/apexxx01/tab-shift/blob/main/runs/2026-12-19-qualifying/live-gate-recheck.json">Gate recheck</a><a href="https://github.com/apexxx01/tab-shift/runs/156557880863">Current main check</a></li>
+        <li><strong>Healthy control</strong><span>The live crew found the journey already passed and skipped Tirion</span><a href="./evidence/healthy-control.json">Control receipt</a><a href="https://github.com/apexxx01/tab-shift#run-the-live-crew">Live setup</a></li>
         <li><strong>Acceptance suite</strong><span>Checkpoint, repair scope, watch continuity, and exact-SHA holds</span><a href="https://github.com/apexxx01/tab-shift/tree/main/crew">Crew source</a><a href="https://github.com/apexxx01/tab-shift/blob/main/shift/watch.test.mjs">Watch tests</a></li>
       </ul>
     </section>
