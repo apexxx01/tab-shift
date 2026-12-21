@@ -1,11 +1,12 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open, realpath, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { lstat, mkdir, open, realpath, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
+import { claimContinuation, loadResume, newSchedule, observationName, skippedSlot, writerAlive } from './watch-state.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const runFile = promisify(execFile);
@@ -25,8 +26,8 @@ const workflowId = /^workflow_run_[a-f0-9-]{36}$/;
 const utc = (value) => new Date(value).toISOString();
 const digestOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-export async function runSchedule({ durationMs, cadenceMs, signal, elapsedMs, sleep, observe }) {
-  for (let index = 0; index <= durationMs / cadenceMs; index++) {
+export async function runSchedule({ durationMs, cadenceMs, signal, elapsedMs, sleep, observe, firstIndex = 0 }) {
+  for (let index = firstIndex; index <= durationMs / cadenceMs; index++) {
     signal.throwIfAborted();
     const target = index * cadenceMs;
     const remaining = target - elapsedMs();
@@ -52,12 +53,13 @@ async function executeNode(script, args, { timeout, signal, env }) {
   }
 }
 
-export async function trustedWatchPaths(env) {
+export async function trustedWatchPaths(env, resume = false) {
   const root = env.TAB_SHIFT_ARTIFACT_ROOT;
   const live = env.TAB_SHIFT_WATCH_LIVE_DIR;
   const output = env.TAB_SHIFT_WATCH_OUTPUT_DIR;
-  if (![root, live, output].every((path) => typeof path === 'string' && isAbsolute(path))) {
-    throw new Error('Set absolute TAB_SHIFT_ARTIFACT_ROOT, TAB_SHIFT_WATCH_LIVE_DIR and TAB_SHIFT_WATCH_OUTPUT_DIR');
+  const previous = env.TAB_SHIFT_WATCH_RESUME_DIR;
+  if (![root, live, output, ...(resume ? [previous] : [])].every((path) => typeof path === 'string' && isAbsolute(path))) {
+    throw new Error('Set absolute TAB_SHIFT_ARTIFACT_ROOT, TAB_SHIFT_WATCH_LIVE_DIR and TAB_SHIFT_WATCH_OUTPUT_DIR and, when resuming, TAB_SHIFT_WATCH_RESUME_DIR');
   }
   const configuredRoot = resolve(root);
   if (!(await lstat(configuredRoot)).isDirectory()) throw new Error('Artifact root must be a directory');
@@ -85,7 +87,12 @@ export async function trustedWatchPaths(env) {
 
   const completedDir = await check(live, true);
   const shiftDir = await check(output, false);
-  return { completedDir, shiftDir };
+  if (!resume) return { completedDir, shiftDir };
+  const resumeFrom = await check(previous, true);
+  if (resumeFrom === completedDir || dirname(resumeFrom) !== dirname(shiftDir)) {
+    throw new Error('The continuation needs a separate directory beside the previous watch');
+  }
+  return { completedDir, shiftDir, resumeFrom };
 }
 
 async function readJson(filename) {
@@ -190,8 +197,9 @@ function markdown(report) {
 
 - Watch window in UTC · ${report.firstObservationUtc ?? 'No observation'} to ${report.lastObservationUtc ?? 'No observation'}
 - Wall-clock coverage · ${(report.coverage.wallMs / 3_600_000).toFixed(2)} hours
-- Monotonic coverage · ${(report.coverage.monotonicMs / 3_600_000).toFixed(2)} hours
+- Monotonic coverage · ${report.coverage.monotonicMs === null ? 'Unavailable across a process restart' : (report.coverage.monotonicMs / 3_600_000).toFixed(2) + ' hours'}
 - Watch status · ${report.status}${report.qualifyingWindow ? ' with a qualifying window' : ' with a non-qualifying window'}
+- Continuation · ${report.resumed ? 'Resumed from an interrupted watch. A fresh unattended run is required to qualify.' : 'New watch'}
 - Initial live repairs · ${report.counts.repairs}
 - Repeat observations · ${report.counts.stable} stable, ${report.counts.held} held, ${report.counts.expected} planned
 - Keyboard · ${prior ? 'Tab skipped the choices at baseline and reached Email after repair' : 'No verified initial repair'}
@@ -200,65 +208,133 @@ function markdown(report) {
 - Decision reason · ${report.reasons.length ? report.reasons.join(', ') : 'All browser and gate checks passed'}
 
 ${heldSlots.length ? '## Held observations\n\n' + heldSlots.map((slot) =>
-    `- Observation ${slot.index + 1} at ${slot.startedAtUtc} · ${slot.reasons.join(', ')}`).join('\n') + '\n\n' : ''}[Machine report](morning-report.json) · [Watch events](events.jsonl)
+    `- Observation ${slot.index + 1} at ${slot.startedAtUtc ?? slot.recordedAtUtc} · ${slot.reasons.join(', ')}`).join('\n') + '\n\n' : ''}[Machine report](morning-report.json) · [Watch events](events.jsonl)
 `;
 }
 
+async function repairEvidence(completedDir, candidateSha) {
+  try {
+    const initial = await readJson(join(completedDir, 'report.json'));
+    if (!liveRunMatches(initial.data, candidateSha)) return { reason: 'initial-live-candidate-mismatch' };
+    const { repair, verifier } = initial.data;
+    return { initialRepair: {
+      reportSha256: initial.sha256, provider: repair.provider,
+      tirionReceipt: repair.receipt, postimageSha256: verifier.postimageSha256,
+    } };
+  } catch {
+    return { reason: 'initial-live-report-unavailable' };
+  }
+}
+
+async function startJournal(shiftDir, source, resumed, header, atUtc) {
+  await mkdir(shiftDir, { mode: 0o700 });
+  const path = join(shiftDir, 'events.jsonl');
+  const journal = await open(path, 'wx', 0o600);
+  try {
+    const events = resumed ? [...resumed.events] : [header];
+    if (resumed) {
+      for (const slot of resumed.observations) {
+        if (slot.browser.receipt && !slot.browser.receiptOrigin) slot.browser.receiptOrigin = basename(source);
+      }
+    }
+    if (resumed?.pending) {
+      const { index, scheduledMs } = resumed.pending;
+      const slot = skippedSlot(index, scheduledMs, atUtc, 'observation-interrupted', resumed.pending);
+      resumed.observations.push(slot);
+      events.push({ kind: 'observation-skipped', ...slot });
+    }
+    if (resumed) {
+      events.push({
+        kind: 'shift-resumed', pid: process.pid, atUtc, sourceJournalSha256: resumed.sourceJournalSha256, ignoredTornTail: resumed.ignoredTornTail,
+        retainedObservations: resumed.observations.length,
+      });
+    }
+    await journal.appendFile(events.map(event => JSON.stringify(event) + '\n').join(''));
+    await journal.sync();
+    if (resumed) await claimContinuation(source, shiftDir);
+    return journal;
+  } catch (error) {
+    await journal.close();
+    await unlink(path);
+    await rmdir(shiftDir);
+    throw error;
+  }
+}
+
+function reportCoverage(observations, resumed) {
+  const executed = observations.filter((slot) => slot.finishedAtUtc);
+  const first = executed.at(0);
+  const last = executed.at(-1);
+  return {
+    firstObservationUtc: first?.startedAtUtc ?? null,
+    lastObservationUtc: last?.startedAtUtc ?? null,
+    coverage: {
+      wallMs: first ? Date.parse(last.startedAtUtc) - Date.parse(first.startedAtUtc) : 0,
+      monotonicMs: resumed ? null : first ? last.startedElapsedMs - first.startedElapsedMs : 0,
+    },
+  };
+}
+
 export async function runWatch({
-  completedDir, shiftDir, pullRequest, candidateSha, smoke = false,
+  completedDir, shiftDir, pullRequest, candidateSha, smoke = false, rehearsal = false, resumeFrom = null,
 }, {
-  clock = clockDefaults, execute = executeNode, signal = new AbortController().signal,
+  clock = clockDefaults, execute = executeNode, signal = new AbortController().signal, isWriterAlive = writerAlive,
 } = {}) {
   if (!Number.isSafeInteger(pullRequest) || pullRequest < 1 || typeof candidateSha !== 'string' ||
-      !gitSha.test(candidateSha) ||
+      !gitSha.test(candidateSha) || (smoke && rehearsal) ||
       typeof completedDir !== 'string' || !completedDir || typeof shiftDir !== 'string' || !shiftDir) {
     throw new Error('Expected run and shift directories, a positive PR number, and a full lowercase Git SHA');
   }
   completedDir = resolve(completedDir);
   shiftDir = resolve(shiftDir);
-  await mkdir(shiftDir, { mode: 0o700 });
-  const journal = await open(join(shiftDir, 'events.jsonl'), 'wx', 0o600);
+  const slotCadenceMs = rehearsal ? 60_000 : cadenceMs;
+  const watchDuration = smoke ? 0 : rehearsal ? 2 * slotCadenceMs : durationMs;
+  const slotToleranceMs = rehearsal ? 5000 : timingToleranceMs;
+  const expected = watchDuration / slotCadenceMs + 1;
+  const { initialRepair = null, reason: repairReason } = await repairEvidence(completedDir, candidateSha);
+  const epochWall = clock.utcNow();
+  const epochMonotonic = clock.monotonicNow();
+  const startedAtUtc = utc(epochWall);
+  const header = newSchedule({
+    startedAtUtc, pullRequest, candidateSha, watchDuration, cadenceMs: slotCadenceMs, smoke, rehearsal, initialRepair,
+  });
+  const resumed = resumeFrom ? await loadResume(resumeFrom, header, isWriterAlive) : null;
+  if (resumed) {
+    const last = resumed.observations.at(-1);
+    const lastTime = Date.parse(resumed.pending?.startedAtUtc ?? last?.finishedAtUtc ?? last?.recordedAtUtc ?? resumed.header.startedAtUtc);
+    if (lastTime > epochWall + slotToleranceMs) throw new Error('Current clock precedes the previous watch journal');
+  }
+  const journal = await startJournal(shiftDir, resumeFrom, resumed, header, startedAtUtc);
   const log = async (event) => {
     await journal.appendFile(JSON.stringify(event) + '\n');
     await journal.sync();
   };
-  const watchDuration = smoke ? 0 : durationMs;
-  const expected = watchDuration / cadenceMs + 1;
-  const observations = [];
-  const seenWorkflows = new Set();
-  const startedAtUtc = utc(clock.utcNow());
+  const observations = resumed?.observations ?? [];
+  const seenWorkflows = new Set(observations.map(slot => slot.browser.workflowRunId).filter(Boolean));
+  const scheduleEpoch = Date.parse(resumed?.header.startedAtUtc ?? startedAtUtc);
+  const elapsedMs = () => epochWall - scheduleEpoch + clock.monotonicNow() - epochMonotonic;
   let status = 'completed';
-  let terminalReason = null;
-  let initialRepair = null;
+  let terminalReason = repairReason ?? null;
 
   try {
-    await log({ kind: 'shift-started', startedAtUtc, pullRequest, candidateSha, watchDuration, cadenceMs, smoke });
     try {
-      const initial = await readJson(join(completedDir, 'report.json'));
-      if (!liveRunMatches(initial.data, candidateSha)) {
-        terminalReason = 'initial-live-candidate-mismatch';
-        throw new Error(terminalReason);
-      }
-      const { repair, verifier } = initial.data;
-      initialRepair = {
-        reportSha256: initial.sha256,
-        provider: repair.provider,
-        tirionReceipt: repair.receipt,
-        postimageSha256: verifier.postimageSha256,
-      };
-      const epochWall = clock.utcNow();
-      const epochMonotonic = clock.monotonicNow();
-      const elapsedMs = () => clock.monotonicNow() - epochMonotonic;
+      if (terminalReason) throw new Error(terminalReason);
       await runSchedule({
-        durationMs: watchDuration, cadenceMs, signal, elapsedMs, sleep: clock.sleep,
+        durationMs: watchDuration, cadenceMs: slotCadenceMs, signal, elapsedMs, sleep: clock.sleep, firstIndex: observations.length,
         observe: async ({ index, scheduledMs }) => {
           const started = clock.utcNow();
           const startedElapsedMs = elapsedMs();
           const startedAtUtc = utc(started);
-          const slotName = `observation-${String(index + 1).padStart(2, '0')}`;
+          const slotName = observationName(index);
+          if (resumed && Math.max(started - scheduleEpoch, startedElapsedMs) > scheduledMs + slotToleranceMs) {
+            const slot = skippedSlot(index, scheduledMs, startedAtUtc, 'observation-missed');
+            await log({ kind: 'observation-skipped', ...slot });
+            observations.push(slot);
+            return;
+          }
           const reasons = [];
-          if (Math.abs(started - epochWall - scheduledMs) > timingToleranceMs ||
-              Math.abs(startedElapsedMs - scheduledMs) > timingToleranceMs) {
+          if (Math.abs(started - scheduleEpoch - scheduledMs) > slotToleranceMs ||
+              Math.abs(startedElapsedMs - scheduledMs) > slotToleranceMs) {
             reasons.push('schedule-drift');
           }
           await log({ kind: 'observation-started', index, scheduledMs, startedAtUtc, startedElapsedMs, slotName });
@@ -287,29 +363,24 @@ export async function runWatch({
       });
     } catch {
       status = signal.aborted ? 'interrupted' : 'failed';
-      terminalReason ??= signal.aborted ? 'interrupted' : initialRepair ? 'watch-failed' : 'initial-live-report-unavailable';
+      terminalReason ??= signal.aborted ? 'interrupted' : 'watch-failed';
     }
 
-    const first = observations[0];
-    const last = observations.at(-1);
-    const coverage = {
-      wallMs: first ? Date.parse(last.startedAtUtc) - Date.parse(first.startedAtUtc) : 0,
-      monotonicMs: first ? last.startedElapsedMs - first.startedElapsedMs : 0,
-    };
-    const qualifyingWindow = !smoke && status === 'completed' && observations.length === expected &&
-      coverage.wallMs >= minimumQualifyingMs && coverage.monotonicMs >= minimumQualifyingMs &&
+    const covered = reportCoverage(observations, resumed);
+    const qualifyingWindow = !smoke && !rehearsal && !resumed && status === 'completed' && observations.length === expected &&
+      covered.coverage.wallMs >= minimumQualifyingMs && covered.coverage.monotonicMs >= minimumQualifyingMs &&
       !observations.some((slot) => slot.reasons.includes('schedule-drift'));
     const held = observations.filter((slot) => slot.reasons.length).length;
     const reasons = [...new Set([
-      terminalReason, smoke && 'smoke-window', !smoke && !qualifyingWindow && 'incomplete-window',
+      terminalReason, smoke && 'smoke-window', rehearsal && 'rehearsal-window', resumed && 'watch-resumed',
+      !smoke && !rehearsal && !qualifyingWindow && !resumed && 'incomplete-window',
       ...observations.flatMap((slot) => slot.reasons),
     ].filter(Boolean))];
     const report = {
-      schemaVersion: 1, pullRequest, candidateSha, status, smoke, qualifyingWindow,
+      schemaVersion: 1, pullRequest, candidateSha, status, smoke, rehearsal, resumed: Boolean(resumed), qualifyingWindow,
       decision: qualifyingWindow && held === 0 ? 'ready-for-review' : 'held',
-      startedAtUtc, finishedAtUtc: utc(clock.utcNow()),
-      firstObservationUtc: first?.startedAtUtc ?? null, lastObservationUtc: last?.startedAtUtc ?? null,
-      coverage, cadenceMs, plannedDurationMs: watchDuration, reasons, initialRepair,
+      startedAtUtc: utc(scheduleEpoch), finishedAtUtc: utc(clock.utcNow()), ...covered,
+      cadenceMs: slotCadenceMs, plannedDurationMs: watchDuration, reasons, initialRepair,
       counts: { repairs: initialRepair ? 1 : 0, stable: observations.length - held, held, expected },
       observations,
     };
@@ -325,10 +396,14 @@ export async function runWatch({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [completedDir, shiftDir, prText, candidateSha, smokeFlag, ...extra] = process.argv.slice(2);
-  const smoke = smokeFlag === '--smoke';
-  if (extra.length || (smokeFlag && !smoke) || !/^[1-9]\d*$/.test(prText ?? '')) {
-    console.error('Usage: node shift/watch.mjs <completed-live-run-dir> <new-shift-dir> <PR-number> <candidate-SHA> [--smoke]');
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { smoke: { type: 'boolean' }, rehearsal: { type: 'boolean' }, resume: { type: 'boolean' } },
+  });
+  const [completedDir, shiftDir, prText, candidateSha, ...extra] = positionals;
+  const { smoke = false, rehearsal = false, resume = false } = values;
+  if (extra.length || (smoke && rehearsal) || !/^[1-9]\d*$/.test(prText ?? '')) {
+    console.error('Usage: node shift/watch.mjs <completed-live-run-dir> <new-shift-dir> <PR-number> <candidate-SHA> [--smoke | --rehearsal] [--resume]');
     process.exitCode = 1;
   } else {
     const controller = new AbortController();
@@ -336,17 +411,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.once('SIGINT', interrupt);
     process.once('SIGTERM', interrupt);
     try {
-      const trusted = await trustedWatchPaths(process.env);
+      const trusted = await trustedWatchPaths(process.env, resume);
       if (!completedDir || !shiftDir || resolve(completedDir) !== resolve(process.env.TAB_SHIFT_WATCH_LIVE_DIR) ||
           resolve(shiftDir) !== resolve(process.env.TAB_SHIFT_WATCH_OUTPUT_DIR)) {
         throw new Error('Positional watch directories must match the configured artifact directories');
       }
-      const report = await runWatch({ ...trusted, pullRequest: Number(prText), candidateSha, smoke }, {
+      const report = await runWatch({ ...trusted, pullRequest: Number(prText), candidateSha, smoke, rehearsal }, {
         signal: controller.signal,
       });
       console.log(JSON.stringify({ status: report.status, decision: report.decision, reasons: report.reasons, shiftDir }));
       process.exitCode = report.status === 'interrupted' ? 130
-        : report.decision === 'ready-for-review' || (report.smoke && report.reasons.length === 1 && report.counts.stable === 1)
+        : report.decision === 'ready-for-review' || ((report.smoke || report.rehearsal) && report.status === 'completed' && report.counts.held === 0)
           ? 0 : 1;
     } catch (error) {
       console.error(error.message);

@@ -89,3 +89,16 @@ for (const stage of ['probe', 'repair', 'verifier', 'local-review']) {
 console.log('6h 15m recorded. 26 stable observations, zero holds, 312 browser executions.');
 console.log(`Exact candidate ${candidate}: SonarQube OK on all 26 observations.`);
 console.log('Separate live SIGKILL drill: checkpoint preserved, verifier and review resumed, no repeated probe or repair.');
+
+const recovery = JSON.parse(readFileSync(new URL('./2026-12-21-watch-rehearsal.json', import.meta.url), 'utf8'));
+assert.equal(recovery.candidateSha, candidate);
+assert.equal(recovery.stopSignal, 'SIGKILL');
+assert.equal(recovery.replacementProcess, true);
+assert.equal(recovery.sourceJournalUnchanged, true);
+assert.match(recovery.sourceJournalSha256, hash);
+assert.equal(recovery.retainedObservations, 1);
+assert.deepEqual(recovery.observations.map(({ gate }) => gate), ['OK', 'OK', 'OK']);
+assert.deepEqual(recovery.observations.map(({ evidence }) => evidence), ['retained', 'new', 'new']);
+assert.equal(recovery.qualifyingWindow, false);
+assert.equal(recovery.decision, 'held');
+console.log('Live coordinator rehearsal: retained one check after SIGKILL, ran two new checks, held the resumed watch.');

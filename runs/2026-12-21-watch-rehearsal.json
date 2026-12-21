@@ -1,0 +1,49 @@
+{
+  "mode": "live-rehearsal",
+  "pullRequest": 10,
+  "candidateSha": "e41e59ff8ffb2de34db3de40de3c344db93098dc",
+  "startedAtUtc": "2026-12-21T09:08:48.522Z",
+  "resumedAtUtc": "2026-12-21T09:09:08.791Z",
+  "finishedAtUtc": "2026-12-21T09:11:05.809Z",
+  "cadenceMs": 60000,
+  "stopSignal": "SIGKILL",
+  "replacementProcess": true,
+  "retainedObservations": 1,
+  "sourceJournalSha256": "d01095d9f68faea2d4bbaf5864932bba2de4a8e11a53abf48239db9c66427d9b",
+  "sourceJournalUnchanged": true,
+  "counts": {
+    "repairs": 1,
+    "stable": 3,
+    "held": 0,
+    "expected": 3
+  },
+  "decision": "held",
+  "qualifyingWindow": false,
+  "reasons": [
+    "rehearsal-window",
+    "watch-resumed"
+  ],
+  "observations": [
+    {
+      "slot": 1,
+      "startedAtUtc": "2026-12-21T09:08:48.536Z",
+      "evidence": "retained",
+      "browser": "stable",
+      "gate": "OK"
+    },
+    {
+      "slot": 2,
+      "startedAtUtc": "2026-12-21T09:09:48.526Z",
+      "evidence": "new",
+      "browser": "stable",
+      "gate": "OK"
+    },
+    {
+      "slot": 3,
+      "startedAtUtc": "2026-12-21T09:10:48.526Z",
+      "evidence": "new",
+      "browser": "stable",
+      "gate": "OK"
+    }
+  ]
+}
