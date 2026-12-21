@@ -15,7 +15,7 @@ Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightsh
 | The two tools working together | [Live candidate and both exact-commit checks](https://github.com/apexxx01/tab-shift/pull/10/checks). [Proof of the handoff](https://apexxx01.github.io/tab-shift/#pipeline). |
 | Trust in the repair | [Browser data and acceptance tests](https://apexxx01.github.io/tab-shift/#proof). The same keyboard verification went from failure to pass and pointer behavior stayed green. |
 
-The qualifying watch completed 6h 15m with 26 stable observations and zero holds. From a clone, run `node runs/verify.mjs` to check consistency across the committed evidence. To personally interrupt a live repair, use the [judge-controlled restart drill](#interrupt-and-resume-a-live-worker).
+The qualifying watch completed 6h 15m with 26 stable observations and zero holds. From a clone, run `node runs/verify.mjs` to check consistency across the committed evidence. To personally interrupt a live repair, use the [judge-controlled restart drill](#interrupt-and-resume-a-live-worker). The [separate watch restart rehearsal](runs/2026-12-21-watch-rehearsal.json) shows the coordinator retaining slot 1 after SIGKILL and running only the two remaining checks.
 
 ## Reproduce the baseline
 
@@ -66,7 +66,7 @@ Once it prints `Checkpoint saved`, run the printed `kill -KILL` command in a sec
 
 Use `drill --live` for the automated version. The restart drill is separate from the qualifying watch.
 
-See [the overnight watch](shift/README.md) for the 6-hour qualifying run and [the morning report guide](report/README.md) for the browser-readable handoff.
+See [the overnight watch](shift/README.md) for the 6-hour run, a short live rehearsal, and coordinator crash recovery. The [morning report guide](report/README.md) documents the browser-readable handoff.
 
 ## Tools and attribution
 

@@ -1,0 +1,71 @@
+{
+  "mode": "live",
+  "case": "radio",
+  "baseSha": "e893d4de8e7cc96bc3d0ec11a39001d60df69a10",
+  "fixtureRevision": "a26e7523507de0082460782a2fd6ffbf6e38f30c",
+  "probe": {
+    "outcome": "reproduced",
+    "reportSha256": "e06c5bab3a1d3610bece2a6ae623c0ad8db02c3420304e361a144f9e107c68fd",
+    "keyboard": [
+      {
+        "status": "failed"
+      },
+      {
+        "status": "failed"
+      },
+      {
+        "status": "failed"
+      }
+    ],
+    "pointer": [
+      {
+        "status": "passed"
+      },
+      {
+        "status": "passed"
+      },
+      {
+        "status": "passed"
+      }
+    ],
+    "preimageSha256": "cbacf51c60f47f5c4b32c68d5fe377e228c0be4a210ecdd587126de10795ee49"
+  },
+  "repair": {
+    "status": "patched",
+    "provider": "ollama",
+    "receipt": "tirion/repair-239e0d33-d3e2-459a-89f5-a131804672d4.json",
+    "postimageSha256": "ad28bf3a1fb0c4107df1341b0599d9ee810e598f84ef2cced244027cb6080c8e"
+  },
+  "verifier": {
+    "status": "verified",
+    "candidate": "candidate-30266f02-3766-4d12-9d1f-a2dc2c3e0322",
+    "candidateSha": "e41e59ff8ffb2de34db3de40de3c344db93098dc",
+    "postimageSha256": "ad28bf3a1fb0c4107df1341b0599d9ee810e598f84ef2cced244027cb6080c8e",
+    "after": {
+      "outcome": "passed",
+      "reportSha256": "9ad20532ddad57913db1c0b1cec9333e420295c74b51bffe4421e34cd373b446",
+      "keyboard": [
+        {
+          "status": "passed"
+        },
+        {
+          "status": "passed"
+        },
+        {
+          "status": "passed"
+        }
+      ],
+      "pointer": [
+        {
+          "status": "passed"
+        },
+        {
+          "status": "passed"
+        },
+        {
+          "status": "passed"
+        }
+      ]
+    }
+  }
+}
