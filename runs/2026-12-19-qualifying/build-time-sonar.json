@@ -1,0 +1,22 @@
+{
+  "before": {
+    "sha": "4ffda6e88c8a7b714a915d40407ee7de958769d9",
+    "gate": "ERROR",
+    "check": "https://github.com/apexxx01/tab-shift/runs/154977684862"
+  },
+  "tirion": {
+    "provider": "ollama",
+    "model": "qwen3:4b",
+    "outcome": "completed",
+    "modelSteps": 1
+  },
+  "acceptedCommands": {
+    "install": "npm ci --ignore-scripts --no-audit --no-fund",
+    "browser": "./node_modules/.bin/playwright install --with-deps chromium"
+  },
+  "after": {
+    "sha": "84881c7ad713528954127fd953abe02b1e07f2bd",
+    "gate": "OK",
+    "check": "https://github.com/apexxx01/tab-shift/runs/154978921526"
+  }
+}

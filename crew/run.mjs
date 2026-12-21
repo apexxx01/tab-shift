@@ -9,6 +9,7 @@ import {
   AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry,
   agentStep, defineTool, defineWorkflow, inputStep, outputStep, toolStep,
 } from '@future-agi/omega-core';
+import { verifyCloudGate } from '../cloud/check-gate.mjs';
 import { artifactPath } from './artifact-paths.mjs';
 import { evaluateCloud } from './cloud.mjs';
 import { buildProvider } from './provider.mjs';
@@ -223,7 +224,7 @@ function startChild(resume) {
   return { child, exit };
 }
 
-async function drill(dir) {
+async function drill(dir, manualKill) {
   const first = startChild(false);
   let timeout;
   try {
@@ -241,9 +242,14 @@ async function drill(dir) {
     assert.deepEqual(checkpoint.completedNodeIds, ['input', 'probe', 'repair']);
     assert.deepEqual(checkpoint.nextNodeIds, ['verifier']);
     atomicJson(join(dir, 'checkpoint-before-kill.json'), checkpoint);
+    if (manualKill) {
+      console.log('Checkpoint saved. In another terminal, run:');
+      console.log(`kill -KILL ${first.child.pid}`);
+      await first.exit;
+    }
   } finally {
     clearTimeout(timeout);
-    first.child.kill('SIGKILL');
+    if (first.child.exitCode === null && first.child.signalCode === null) first.child.kill('SIGKILL');
   }
   assert.deepEqual(await first.exit, { code: null, signal: 'SIGKILL' });
   releaseKilledWorker(dir, first.child.pid);
@@ -280,12 +286,50 @@ function initialize(dir, values) {
   });
 }
 
+async function bindGate(dir, pr, gateFile) {
+  const release = acquireRun(dir);
+  try {
+    const local = readJson(join(dir, 'local-review.json'));
+    let evidence = null;
+    if (pr !== undefined) {
+      if (local.mode === 'live' && local.verifier.status === 'verified') {
+        evidence = await verifyCloudGate({ pullRequest: Number(pr), candidateSha: local.verifier.candidateSha });
+        atomicJson(join(dir, 'live-gate.json'), evidence);
+      }
+    } else {
+      const path = artifactPath(process.env.TAB_SHIFT_CREW_GATE_FILE, { kind: 'file' });
+      if (gateFile && resolve(gateFile) !== path) throw new Error('The argument must match TAB_SHIFT_CREW_GATE_FILE');
+      evidence = readJson(path);
+    }
+    const report = ensureCompleted(local, evidence);
+    const candidateReady = report.decision === 'ready-for-review';
+    atomicJson(join(dir, 'report.json'), report);
+    emit(dir, { kind: 'gate.checked', candidateReady });
+    if (pr !== undefined) {
+      console.log(candidateReady ? 'Exact candidate is ready for review' : `Candidate held: ${report.reason}`);
+      if (!candidateReady) process.exitCode = 1;
+    } else {
+      console.log('Review receipt available');
+    }
+  } finally {
+    release();
+  }
+}
+
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { live: { type: 'boolean' }, case: { type: 'string' }, prior: { type: 'string' } },
+    options: {
+      live: { type: 'boolean' }, case: { type: 'string' }, prior: { type: 'string' },
+      pr: { type: 'string' }, 'manual-kill': { type: 'boolean' },
+    },
   });
   const [command, target, gateFile] = positionals;
+  if (values['manual-kill'] && command !== 'drill') throw new Error('--manual-kill requires drill');
+  if (values.pr !== undefined &&
+      (command !== 'gate' || gateFile || !/^[1-9][0-9]*$/.test(values.pr) || !Number.isSafeInteger(Number(values.pr)))) {
+    throw new Error('--pr requires gate, a positive PR number, and no gate-file argument');
+  }
   const dir = artifactPath(process.env.TAB_SHIFT_CREW_RUN_DIR, {
     create: command === 'run' || command === 'drill',
   });
@@ -300,22 +344,12 @@ async function main() {
     if (!existsSync(join(dir, 'report.json'))) await worker(dir, { resume: true });
     console.log('Review receipt available');
   } else if (command === 'gate') {
-    const evidence = artifactPath(process.env.TAB_SHIFT_CREW_GATE_FILE, { kind: 'file' });
-    if (gateFile && resolve(gateFile) !== evidence) throw new Error('The argument must match TAB_SHIFT_CREW_GATE_FILE');
-    const release = acquireRun(dir);
-    try {
-      const report = ensureCompleted(readJson(join(dir, 'local-review.json')), readJson(evidence));
-      atomicJson(join(dir, 'report.json'), report);
-      emit(dir, { kind: 'gate.checked', candidateReady: report.decision === 'ready-for-review' });
-      console.log('Review receipt available');
-    } finally {
-      release();
-    }
+    await bindGate(dir, values.pr, gateFile);
   } else {
     assert.ok(command === 'run' || command === 'drill', 'Unknown command');
     initialize(dir, values);
     if (command === 'drill') {
-      await drill(dir);
+      await drill(dir, values['manual-kill']);
       console.log('Restart drill complete');
     } else {
       await worker(dir);

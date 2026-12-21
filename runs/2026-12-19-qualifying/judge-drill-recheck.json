@@ -1,0 +1,14 @@
+{
+  "signal": "SIGKILL",
+  "distinctWorkers": true,
+  "stages": {
+    "probe": 1,
+    "repair": 1,
+    "verifier": 1,
+    "local-review": 1
+  },
+  "resumedAt": "verifier",
+  "mode": "live",
+  "repair": "patched",
+  "verifier": "verified"
+}

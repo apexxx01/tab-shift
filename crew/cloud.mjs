@@ -1,5 +1,6 @@
 export function evaluateCloud(evidence, sha) {
   if (!evidence) return 'cloud-gate-missing';
+  if (evidence.detail) return 'cloud-gate-not-passed';
   const { repository, projectKey, pullRequest, checkUrl, checkConclusion, qualityGateStatus, candidateSha, checkHeadSha } = evidence;
 
   if (!/^[a-f0-9]{40}$/.test(sha ?? '') || candidateSha !== sha || checkHeadSha !== sha) {
