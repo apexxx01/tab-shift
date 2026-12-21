@@ -9,7 +9,7 @@
   <title>Tab Shift — Night Shift run 10</title>
   <link rel="icon" href="./tab-shift.png" type="image/png">
   <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field.css?v=first-tab">
+  <link rel="stylesheet" href="./field.css?v=watch-recovery">
   <script src="./field.js?v=first-tab" defer></script>
   <script src="./proof.js?v=evidence" defer></script>
 </head>
@@ -69,7 +69,7 @@
     <dl class="handoff">
       <div><dt>Unattended coverage</dt><dd>6h 15m</dd><small>09:11–15:26 IST</small></div>
       <div><dt>Stable observations</dt><dd>26<span>/26</span></dd><small>0 holds on the qualifying run</small></div>
-      <div><dt>CI acceptance tests</dt><dd>28<span>/28</span></dd><small>Pinned coordinator suite</small></div>
+      <div><dt>CI acceptance tests</dt><dd>32<span>/32</span></dd><small>Current main acceptance suite</small></div>
       <div><dt>Candidate quality gate</dt><dd>Passed</dd><small>SonarQube Cloud · <code>e41e59f</code></small></div>
     </dl>
 
@@ -163,7 +163,7 @@
       <div class="source-proof">
         <div>
           <h3>The guardrails had tests too</h3>
-          <p>The CI run on PR #10 passed all 28 acceptance tests and all six candidate Chromium executions. Expand a suite to see every assertion.</p>
+          <p>The CI run on PR #10 passed all 28 acceptance tests and all six candidate Chromium executions. Expand a suite to see every assertion. The <a href="https://github.com/apexxx01/tab-shift/actions/runs/50767439544/job/156661549210">current main run</a> passes 32 tests, including the four added watch-recovery tests.</p>
           <a href="https://github.com/apexxx01/tab-shift/actions/runs/50438923448/job/155630216948">Open the passing CI job</a>
           <div id="suite-list"></div>
         </div>
@@ -202,6 +202,22 @@
         </dl>
       </div>
       <p id="watch-load" class="load-note">The raw log above contains all 26 observations.</p>
+      <section id="watch-recovery" class="watch-recovery" aria-labelledby="recovery-title">
+        <header>
+          <div><h3 id="recovery-title">The watch can pick up after a crash</h3><p>In a separate live rehearsal, we sent SIGKILL after check 1. A new coordinator resumed at 14:39:08 IST.</p></div>
+          <span>Dec 21 live rehearsal</span>
+        </header>
+        <ol>
+          <li><span>Check 01</span><strong>Retained after restart</strong><small>14:38:48 IST · gate OK</small></li>
+          <li><span>Check 02</span><strong>Ran on original cadence</strong><small>14:39:48 IST · gate OK</small></li>
+          <li><span>Check 03</span><strong>Ran on original cadence</strong><small>14:40:48 IST · gate OK</small></li>
+        </ol>
+        <div class="recovery-foot">
+          <p>The original log stayed intact. The continuation remained held because the watch had been interrupted.</p>
+          <a href="https://github.com/apexxx01/tab-shift/blob/main/runs/2026-12-21-watch-rehearsal.json">Open the rehearsal receipt</a>
+          <a href="https://github.com/apexxx01/tab-shift/tree/main/shift#continue-a-watch-after-a-crash">Try watch recovery</a>
+        </div>
+      </section>
       <details class="attempt"><summary>Why the first attempt was held</summary><p>The Mac slept mid-run. That attempt logged 16 stable checks and 10 holds and failed the continuity requirement. The qualifying shift began from a fresh live repair.</p></details>
     </section>
 
@@ -224,7 +240,7 @@
         <li><strong>Quality gate</strong><span>GitHub and SonarQube checked the same candidate SHA</span><a href="https://github.com/apexxx01/tab-shift/runs/155630342366">Candidate check</a><a href="https://sonarcloud.io/project/overview?id=apexxx01_tab-shift">SonarQube project</a></li>
         <li><strong>Browser test</strong><span>Locked keyboard and pointer journeys on Chromium</span><a href="https://github.com/apexxx01/tab-shift#reproduce-the-baseline">Reproduce baseline</a><a href="https://github.com/apexxx01/tab-shift/tree/main/verification">Verifier source</a></li>
         <li><strong>Build-time Sonar</strong><span>Tirion-assisted CI hardening went from Sonar failure to pass</span><a href="https://github.com/apexxx01/tab-shift/runs/154977684862">Failed gate</a><a href="https://github.com/apexxx01/tab-shift/runs/154978921526">Passed gate</a></li>
-        <li><strong>Exact-head hold</strong><span>The coordinator held the wrong draft and accepted PR #10</span><a href="https://github.com/apexxx01/tab-shift/blob/main/runs/2026-12-19-qualifying/live-gate-recheck.json">Gate recheck</a><a href="https://github.com/apexxx01/tab-shift/runs/156557880863">Current main check</a></li>
+        <li><strong>Exact-head hold</strong><span>The coordinator held the wrong draft and accepted PR #10</span><a href="https://github.com/apexxx01/tab-shift/blob/main/runs/2026-12-19-qualifying/live-gate-recheck.json">Gate recheck</a><a href="https://github.com/apexxx01/tab-shift/runs/156661783574">Current main check</a></li>
         <li><strong>Healthy control</strong><span>The live crew found the journey already passed and skipped Tirion</span><a href="./evidence/healthy-control.json">Control receipt</a><a href="https://github.com/apexxx01/tab-shift#run-the-live-crew">Live setup</a></li>
         <li><strong>Acceptance suite</strong><span>Checkpoint, repair scope, watch continuity, and exact-SHA holds</span><a href="https://github.com/apexxx01/tab-shift/tree/main/crew">Crew source</a><a href="https://github.com/apexxx01/tab-shift/blob/main/shift/watch.test.mjs">Watch tests</a></li>
       </ul>

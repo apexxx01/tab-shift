@@ -123,6 +123,10 @@ article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px
     <h2 id="held-attempt">What went wrong on the first attempt</h2>
     <p>The machine slept and the continuity checks held the candidate. That run recorded 16 stable observations and 10 holds. The second run started fresh and completed all 26 observations. <a href="./#proof">Compare both attempts</a>.</p>
   </section>
+  <section aria-labelledby="watch-recovery">
+    <h2 id="watch-recovery">Watch coordinator recovery</h2>
+    <p>A separate live rehearsal killed the coordinator after check 1. The replacement kept that result and ran only checks 2 and 3. The continuation stayed held. <a href="./#watch-recovery">See the recovery timeline</a>.</p>
+  </section>
   <section aria-labelledby="runs">
     <h2 id="runs">Run receipts</h2>
     <p>The public receipts show test outcomes, timing, and gate results. Local process identifiers and runner paths are omitted.</p>
@@ -135,8 +139,8 @@ article { margin-block: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px
     <dd><code>drill</code></dd>
     <dd><a href="./drill/events.jsonl">Drill log</a></dd>
   </div>
-      <div><dt>Main branch gate</dt><dd>passed · <code>cee7a28d9ea50060eb492ef8194bda533e72fdcb</code></dd>
-        <dd><a href="https://github.com/apexxx01/tab-shift/runs/156557880863">Main gate receipt for this commit</a></dd>
+      <div><dt>Main branch gate</dt><dd>passed · <code>3deaee786abfcdb427c3dfa1304a6ae178425c5c</code></dd>
+        <dd><a href="https://github.com/apexxx01/tab-shift/runs/156661783574">Main gate receipt for this commit</a></dd>
       </div>
     </dl>
     <p>Repair checkpoint saved before SIGKILL. A new Omega worker resumed at verification, then ran review. The probe and repair each ran once.</p>
