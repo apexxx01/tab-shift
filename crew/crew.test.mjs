@@ -23,6 +23,7 @@ test('only the trusted app receipt for the exact candidate can pass Cloud review
   };
   assert.equal(evaluateCloud(evidence, sha), 'cloud-gate-passed');
   assert.equal(evaluateCloud(null, sha), 'cloud-gate-missing');
+  assert.equal(evaluateCloud({ ...evidence, detail: 'GitHub PR after Sonar lookup: head changed' }, sha), 'cloud-gate-not-passed');
   assert.equal(evaluateCloud({ ...evidence, checkHeadSha: 'b'.repeat(40) }, sha), 'cloud-gate-sha-mismatch');
   assert.equal(evaluateCloud({ ...evidence, checkConclusion: 'neutral' }, sha), 'cloud-gate-not-passed');
   assert.equal(evaluateCloud({ ...evidence, qualityGateStatus: 'ERROR' }, sha), 'cloud-gate-not-passed');

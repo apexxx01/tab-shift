@@ -1,0 +1,13 @@
+{
+  "held": {
+    "candidateSha": "e41e59ff8ffb2de34db3de40de3c344db93098dc",
+    "pullRequest": 1,
+    "detail": "GitHub PR: head SHA does not match e41e59ff8ffb2de34db3de40de3c344db93098dc (saw 5546d2721f86728c98b94e6efe2fb03b3a4b1262)"
+  },
+  "passed": {
+    "candidateSha": "e41e59ff8ffb2de34db3de40de3c344db93098dc",
+    "pullRequest": 10,
+    "qualityGateStatus": "OK",
+    "checkUrl": "https://github.com/apexxx01/tab-shift/runs/155630342366"
+  }
+}

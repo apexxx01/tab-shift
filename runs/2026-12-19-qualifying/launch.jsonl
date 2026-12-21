@@ -1,0 +1,6 @@
+{"at":"2026-12-19T03:39:52.141022+00:00","event":"live-crew-started","baseSha":"e893d4de8e7cc96bc3d0ec11a39001d60df69a10"}
+{"at":"2026-12-19T03:40:16.818583+00:00","event":"live-candidate-verified","candidateSha":"e41e59ff8ffb2de34db3de40de3c344db93098dc"}
+{"at":"2026-12-19T03:40:21.700816+00:00","event":"draft-created","candidateSha":"e41e59ff8ffb2de34db3de40de3c344db93098dc","pullRequest":10,"url":"https://github.com/apexxx01/tab-shift/pull/10"}
+{"at":"2026-12-19T03:41:19.290299+00:00","event":"exact-candidate-gate-passed","candidateSha":"e41e59ff8ffb2de34db3de40de3c344db93098dc","pullRequest":10}
+{"at":"2026-12-19T03:41:19.290507+00:00","event":"unattended-watch-starting","candidateSha":"e41e59ff8ffb2de34db3de40de3c344db93098dc","pullRequest":10}
+{"at":"2026-12-19T09:56:39.731808+00:00","event":"unattended-watch-finished","candidateSha":"e41e59ff8ffb2de34db3de40de3c344db93098dc","pullRequest":10}
