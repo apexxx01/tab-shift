@@ -6,7 +6,7 @@ Built for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightsh
 
 ## For judges
 
-[Try the keyboard failure and fix](https://apexxx01.github.io/tab-shift/#overview) · [Morning handoff](https://apexxx01.github.io/tab-shift/morning-report.html) · [Draft repair #10](https://github.com/apexxx01/tab-shift/pull/10)
+[Watch the submission demo](https://apexxx01.github.io/tab-shift/demo.html) · [Try the keyboard failure and fix](https://apexxx01.github.io/tab-shift/#overview) · [Morning handoff](https://apexxx01.github.io/tab-shift/morning-report.html) · [Draft repair #10](https://github.com/apexxx01/tab-shift/pull/10)
 
 | Criterion | Start here |
 | --- | --- |

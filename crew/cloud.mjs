@@ -10,7 +10,8 @@ export function evaluateCloud(evidence, sha) {
   if (repository !== 'apexxx01/tab-shift' ||
       projectKey !== 'apexxx01_tab-shift' ||
       !Number.isSafeInteger(pullRequest) || pullRequest < 1 ||
-      typeof checkUrl !== 'string' || URL.parse(checkUrl)?.protocol !== 'https:') {
+      typeof checkUrl !== 'string' ||
+      !/^(https:\/\/github\.com\/apexxx01\/tab-shift\/runs\/\d+)$/.test(checkUrl)) {
     return 'cloud-gate-invalid';
   }
 

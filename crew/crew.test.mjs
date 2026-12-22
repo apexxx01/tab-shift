@@ -29,6 +29,9 @@ test('only the trusted app receipt for the exact candidate can pass Cloud review
   assert.equal(evaluateCloud({ ...evidence, qualityGateStatus: 'ERROR' }, sha), 'cloud-gate-not-passed');
   assert.equal(evaluateCloud({ ...evidence, pullRequest: 0 }, sha), 'cloud-gate-invalid');
   assert.equal(evaluateCloud({ ...evidence, checkUrl: 'http://github.com' }, sha), 'cloud-gate-invalid');
+  assert.equal(evaluateCloud({ ...evidence, checkUrl: 'http://github.com/apexxx01/tab-shift/runs/1' }, sha), 'cloud-gate-invalid');
+  assert.equal(evaluateCloud({ ...evidence, checkUrl: 'https://github.com/apexxx01/jury/runs/1' }, sha), 'cloud-gate-invalid');
+  assert.equal(evaluateCloud({ ...evidence, checkUrl: 'https://github.com/apexxx01/tab-shift/actions' }, sha), 'cloud-gate-invalid');
 });
 
 test('independent scope verifier permits only the scoped JSX change', (t) => {
